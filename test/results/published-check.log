@@ -1,0 +1,15 @@
+[08:32:49] == Verificando site publicado: https://gcavalcanti00.github.io/ircraft/ ==
+[08:32:52] OK página pública respondeu HTTP 200: https://gcavalcanti00.github.io/ircraft/
+[08:32:52] OK título 'IRCraft — cliente IRC'; tela de conexão do site com campo wss e preset Ergo Testnet
+[08:32:52] OK 14 recursos do site carregados com HTTP 200, sem 404 nem falha de rede
+[08:32:52] OK captura published-home.png
+[08:33:02] OK dois clientes conectados pelo site publicado via wss:// no Ergo Testnet (irPf88e90, irQf88e90, #ircraft-pub-f88e90)
+[08:33:02] OK mensagem de canal entregue entre os dois navegadores
+[08:33:03] OK tópico propagado aos dois clientes
+[08:33:05] OK mensagens privadas nos dois sentidos
+[08:33:06] OK troca de nick irPf88e90 -> irPf88e902 refletida no outro cliente
+[08:33:06] OK captura published-connected.png
+[08:33:07] OK captura published-ergo.png
+[08:33:07] OK desconexão dos dois clientes
+[08:33:07] OK nenhum erro de console ou de página
+[08:33:08] RESULTADO: SITE PUBLICADO VERIFICADO
