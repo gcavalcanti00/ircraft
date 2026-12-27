@@ -1,11 +1,21 @@
-# IRCraft v2.0
+# IRCraft v2.1
 
 Cliente IRC real, com motor próprio, interface web e **dois modos** que usam o mesmo núcleo:
 
 - **Site permanente:** https://gcavalcanti00.github.io/ircraft/ — repositório https://github.com/gcavalcanti00/ircraft. O núcleo IRC roda no próprio navegador e fala WebSocket (`wss://`) direto com a rede IRC; não depende do sandbox nem de `npm start`.
-- **App local (Node.js):** o servidor da v1.0 continua funcionando e agora também usa a versão 2.0 do núcleo.
+- **App local (Node.js):** o servidor da v1.0 continua funcionando e agora também usa a versão 2.1 do núcleo.
 
 A arquitetura separa o protocolo IRC, o transporte (TCP/TLS no Node, WebSocket no navegador), a sessão, os eventos/mensagens, os comandos e a interface. Os scripts e mods no sentido do mIRC (aliases, comandos, gatilhos, eventos e aparência) valem nos dois modos. O histórico completo de versões está em [CHANGELOG.md](./CHANGELOG.md).
+
+A **v2.1** acrescenta apenas camadas de interface, sem mudar a lógica IRC: tema **DevTopia** com as cores reais do protótipo, **modo embutido** para iframe (sem cabeçalho e sem margens), **fundo dinâmico do chat** (imagem, vídeo em loop ou cena animada em canvas) e uma **ponte postMessage** documentada para uma página hospedeira abrir canal, entrar em servidor e receber mensagens novas.
+
+## Novidades da v2.1
+
+- **Tema DevTopia:** paleta escura azul-marinho com roxo e aqua extraída do protótipo `gcavalcanti00/devtopia-prototype` (não inventada). Selecionável na tela de conexão, na barra lateral do workspace e por `?theme=devtopia`.
+- **Modo embutido:** `?embed=1` esconde cabeçalho, hero e rodapé da tela de conexão, remove margens e bordas externas e faz o workspace ocupar 100% do iframe. O modo normal sem parâmetros fica intacto.
+- **Fundo dinâmico do chat:** `?bg=image|video|stars|waves` coloca uma cena atrás do painel de mensagens, como uma janela translúcida de MMORPG. A opacidade da cena (`bgOpacity`) e o véu atrás das mensagens (`chatOpacity`) são ajustáveis por URL, com texto legível mesmo em opacidade baixa.
+- **Ponte postMessage:** a página hospedeira conversa com o iframe por mensagens com origem validada: anuncia-se com `ircraft:host-hello`, recebe `ircraft:ready`, manda `ircraft:open-channel`, `ircraft:connect-server` e `ircraft:disconnect`, e recebe `ircraft:state`, `ircraft:ack`, `ircraft:error` e `ircraft:message` a cada mensagem nova. Nenhuma credencial é exposta.
+- **Página hospedeira de teste:** `test/embed_host.html` mostra o IRCraft num iframe e registra os eventos da ponte; `npm run test:embed` sobe essa página e verifica tudo no Chromium headless.
 
 ## O que funciona
 
@@ -18,9 +28,10 @@ A arquitetura separa o protocolo IRC, o transporte (TCP/TLS no Node, WebSocket n
 - Troca de apelido (`/nick` ou botão do apelido), com atualização de membros e conversas privadas.
 - Desconexão explícita (`/quit`, `/disconnect` ou botão), com motivo.
 - PING/PONG automático, tratamento de erros e mensagens do servidor no **Painel do servidor**.
-- Interface web responsiva (desktop e celular), com modo escuro, histórico em memória, não lidos e notificações.
+- Interface web responsiva (desktop e celular), com modo escuro, tema DevTopia selecionável, histórico em memória, não lidos e notificações.
 - Paleta de comandos (`/`) com os comandos disponíveis e ajuda (`/help`).
-- Testes unitários, de integração local, E2E Libera, E2E de interface local e E2E do site (proxy WebSocket local + Ergo Testnet real).
+- Modo embutido em iframe, fundo dinâmico do chat e ponte postMessage (v2.1).
+- Testes unitários, de integração local, E2E Libera, E2E de interface local, E2E do site (proxy WebSocket local + Ergo Testnet real) e E2E de embed/tema/fundo/ponte.
 
 ## Dois modos, um núcleo
 
@@ -107,6 +118,274 @@ Digite `/` no compositor para abrir a paleta; `/help` mostra a lista; `/help com
 | `/help [comando]` | Mostra a lista de comandos ou a ajuda de um. |
 | `/quit [motivo]` / `/disconnect [motivo]` | Desconecta do servidor e encerra a sessão. |
 
+## Tema DevTopia
+
+O tema **DevTopia** usa as cores e o estilo extraídos do CSS real do protótipo `gcavalcanti00/devtopia-prototype` (https://gcavalcanti00.github.io/devtopia-prototype/), não uma paleta inventada:
+
+- fundo `radial-gradient(ellipse at 45% -10%, #173752 0, transparent 48%)` sobre `linear-gradient(160deg, #091522, #050b12 80%)`, fonte Inter;
+- tinta `#edf4ff`, texto apagado `#a9bad0`, bordas `#354b62`, painel `#101e2d`, roxo `#c793ff`, aqua `#72eee5`, sombra `#02070dcc`;
+- barra superior `#0d1b2aeb` com raio 13px, workspace `#09131f` com raio 18px e sombra `0 20px 55px #0007`, botões primários em gradiente roxo/aqua, chips e cartões com os mesmos raios e bordas do protótipo;
+- o logo do IRCraft troca para a variante `assets/logo-devtp.svg` (mesma marca, paleta do DevTopia) enquanto o tema está ativo.
+
+Como ativar:
+
+- **Interface:** seletor **Tema** na tela de conexão (canto superior direito) e na barra lateral do workspace, com as opções `Padrão` e `DevTopia`. A escolha fica em `localStorage` (`ircraft.theme.v1`).
+- **URL:** `?theme=devtopia` ativa o tema; `?theme=default` (aliases `aircraft`, `padrao`, `padrão`) volta ao padrão. O parâmetro de URL tem prioridade sobre o valor salvo.
+- Trocar o seletor atualiza a URL com `history.replaceState` (`theme=devtopia` é gravado; no padrão é removido). No modo embutido, o tema atual também vai no campo `theme` de `ircraft:ready` e `ircraft:state`.
+
+## Parâmetros de URL
+
+Todos os parâmetros são lidos ao carregar a página e só afetam a camada de interface; nenhum altera o núcleo IRC. Sem parâmetros, o comportamento é o da v2.0.
+
+| Parâmetro | Valores aceitos | Padrão | O que faz |
+| --- | --- | --- | --- |
+| `embed` | `1`, `true`, `yes`, `sim`, `on` (qualquer outro valor ou ausência = desligado) | desligado | Ativa o modo embutido sem cabeçalho e sem margens e liga a ponte postMessage. |
+| `theme` | `devtopia`; `default` (aliases `aircraft`, `padrao`, `padrão`); valor desconhecido é ignorado | valor salvo em `localStorage` ou `default` | Escolhe o tema visual. `?theme` vence o valor salvo. |
+| `parentOrigin` | origem `http://` ou `https://` válida (é reduzida a `scheme://host[:port]`) | `window.location.origin` | Origem da página hospedeira autorizada a falar com o iframe. Em host cross-origin, informe a origem do host; valor inválido cai para a própria origem. |
+| `bg` | `image`, `video`, `stars`, `waves`; `scene` (usa `scene=stars` ou `scene=waves`); `none`, `off`, `0` desligam | desligado | Tipo de fundo dinâmico do chat. |
+| `scene` | `stars` (padrão) ou `waves` | `stars` | Cena usada quando `bg=scene`. |
+| `bgSrc` | URL `http://`/`https://` absoluta ou caminho relativo do próprio site (ex.: `./assets/bg-demo.png`) | — | Imagem ou vídeo de fundo quando `bg=image` ou `bg=video`. Obrigatório nesses dois tipos. |
+| `bgOpacity` | número de `0` a `1`, porcentagem (`70%`) ou `1`–`100` (vira fração); fora da faixa é limitado a `0`–`1` | `0.65` | Opacidade da camada de imagem/vídeo/cena atrás do chat. |
+| `chatOpacity` | mesmo formato de `bgOpacity` | `0.55` | Opacidade do véu translúcido atrás das mensagens, cabeçalho do chat e compositor; controla a legibilidade. |
+
+Exemplo de iframe embutido com tema, vídeo de fundo e opacidades:
+
+```text
+https://gcavalcanti00.github.io/ircraft/?embed=1&theme=devtopia&bg=video&bgSrc=./assets/bg-demo.webm&bgOpacity=0.7&chatOpacity=0.45&parentOrigin=https://gcavalcanti00.github.io
+```
+
+Regras de segurança do `bgSrc`:
+
+- só aceita `http://`, `https://` ou caminho relativo que resolva para a **mesma origem** da página; `//host/...`, `data:`, `blob:`, `javascript:`, `file:` e relativos para outra origem são rejeitados;
+- se `bgSrc` faltar ou for rejeitado, o fundo é ignorado e a interface segue normal (o console registra um aviso);
+- o parâmetro nunca vira HTML ou script: a interface cria `img`, `video` ou `canvas` com `document.createElement` e define apenas `src`;
+- URLs externas `http(s)` dependem de o servidor remoto permitir o carregamento direto da imagem/vídeo (hotlink/CORS do servidor); para algo garantido, use um arquivo do próprio site em `assets/`.
+
+## Modo embutido
+
+Com `?embed=1` (e opcionalmente `parentOrigin=...`), o IRCraft foi feito para ocupar um iframe como subjanela:
+
+- `html[data-embed="1"]` esconde a barra superior (`.topbar`), o hero e o rodapé da tela de conexão (`.hero`, `.connect-top`, `.connect-footer`);
+- `html`/`body` ficam com margem e padding zero; a tela de conexão vira um cartão full-bleed que preenche o iframe;
+- o workspace ocupa 100% da altura e largura, sem margem externa, sem borda e sem raio nos painéis; a barra lateral, o painel de membros e o chat ficam colados às bordas do iframe;
+- a barra lateral ganha os controles `#embed-controls` (outro seletor de tema, botão **Apelido** e botão **Desconectar**); o botão de menu `#embed-btn-sidebar` continua no cabeçalho do chat;
+- o modo normal (sem `embed`) continua com cabeçalho, hero, margens e todos os controles originais.
+
+O embed funciona tanto no site publicado quanto no app local (`http://localhost:3000/?embed=1`).
+
+## Fundo dinâmico do chat
+
+O fundo é uma camada `#chat-backdrop` atrás do painel de mensagens, como a janela translúcida do chat de um MMORPG sobre a cena que continua rodando:
+
+- `bg=image` com `bgSrc` → `<img>` estática cobrindo o painel (`object-fit: cover`);
+- `bg=video` com `bgSrc` → `<video>` em loop, **mudo** (`muted`/`defaultMuted`), `autoplay`, `playsinline`, `preload=auto`; o `play()` é chamado e uma rejeição de autoplay é ignorada sem quebrar a interface;
+- `bg=stars` ou `bg=waves` (ou `bg=scene&scene=...`) → cena animada em `<canvas>` próprio: céu com 150 estrelas em deriva e cintilação (`stars`) ou quatro camadas de ondas senoidais nas cores do DevTopia (`waves`). O canvas respeita `prefers-reduced-motion: reduce` (desenha um quadro parado) e se redimensiona com `ResizeObserver`, com DPR limitado a 2.
+
+Legibilidade e opacidades:
+
+- `bgOpacity` vira a variável CSS `--bg-layer-opacity`, aplicada diretamente em `#chat-backdrop`;
+- `chatOpacity` vira `--chat-veil-alpha`; com `html.has-bg`, `.messages` recebe `rgba(var(--chat-surface-rgb), var(--chat-veil-alpha))`, e o cabeçalho do chat e o compositor recebem o mesmo véu um pouco mais fechado (`alpha * 0.92` e `alpha * 0.85`);
+- o texto das mensagens, eventos, tópico e rodapé do compositor ganha `text-shadow` forte para continuar legível mesmo com `chatOpacity` baixo;
+- o tema define `--chat-surface-rgb`: `11, 16, 23` no tema padrão e `9, 19, 31` no DevTopia.
+
+Sem `bg` (ou com `bg=none`/`off`/`0`), `#chat-backdrop` fica oculto e o visual normal não muda. Os arquivos de demonstração `assets/bg-demo.png` (1280×720) e `assets/bg-demo.webm` (VP9, 4 s, 960×540, sem áudio) são usados nos testes; o vídeo é WebM porque o Chromium deste ambiente não decodifica H.264, e WebM é suportado pelos navegadores modernos.
+
+## Ponte postMessage (página hospedeira ↔ IRCraft)
+
+A ponte só existe quando `embed=1` e a página está dentro de um iframe (`window.parent !== window`). No modo normal nenhum listener de `message` é instalado. O protocolo é o **1**.
+
+### Regras de origem e formato
+
+- O iframe só aceita mensagens cujo `event.origin` seja exatamente `PARENT_ORIGIN` e cujo `event.source` seja `window.parent`. `PARENT_ORIGIN` é o valor de `parentOrigin` (reduzido a origem) ou, se ausente/inválido, a própria origem do iframe.
+- O host precisa passar `parentOrigin=<sua origem>` na URL do iframe quando estiver em outra origem. Ex.: host em `https://gcavalcanti00.github.io` e iframe em `https://gcavalcanti00.github.io/ircraft/` já são a mesma origem; um host em `http://localhost:8000` precisa de `parentOrigin=http://localhost:8000`.
+- O iframe só envia mensagens para `PARENT_ORIGIN` (`parent.postMessage(payload, PARENT_ORIGIN)`), nunca com `targetOrigin: '*'`.
+- Envelope do host para o iframe: `{ source: 'host', protocol?: 1, type: 'ircraft:...', id?: string|number, ...dados }`.
+- Envelope do iframe para o host: `{ source: 'ircraft', protocol: 1, type: 'ircraft:...', ...dados }`.
+- O iframe valida `data` como objeto não-array, `data.source === 'host'`, `type` string começando com `ircraft:`; `protocol` é opcional, mas se presente precisa ser `1` (senão responde `ircraft:error` com código `unsupported-protocol`).
+- O host deve validar, do seu lado, `event.origin === origemDoSite`, `event.source === iframe.contentWindow` e `data.source === 'ircraft'`. Nenhuma credencial (senha, token, cookie) é enviada ou exposta: o estado não inclui `username`/`realname`, e a conexão é sempre iniciada pelo navegador do próprio iframe.
+
+### Handshake
+
+1. O iframe, ao inicializar, envia uma vez `ircraft:ready` para `PARENT_ORIGIN` (via `requestAnimationFrame`).
+2. O host, ao carregar o iframe, envia `ircraft:host-hello`:
+
+```json
+{ "source": "host", "protocol": 1, "type": "ircraft:host-hello", "name": "DevTopia" }
+```
+
+3. O iframe responde com `ircraft:ready`:
+
+```json
+{
+  "source": "ircraft",
+  "type": "ircraft:ready",
+  "protocol": 1,
+  "version": "2.1.0",
+  "embedded": true,
+  "theme": "devtopia",
+  "capabilities": ["open-channel", "connect-server", "disconnect"],
+  "state": {
+    "connected": false,
+    "status": "disconnected",
+    "nick": null,
+    "network": null,
+    "host": null,
+    "port": null,
+    "tls": false,
+    "theme": "devtopia",
+    "embedded": true,
+    "background": { "type": "video", "opacity": 0.7, "chatOpacity": 0.45 },
+    "activeBuffer": null
+  }
+}
+```
+
+Se o primeiro `hello` chegar antes de o listener do iframe existir, o host deve repetir depois de alguns centésimos de segundo (a página de teste repete após 900 ms enquanto `ready` não chegou).
+
+### Estado (`state`)
+
+O mesmo objeto aparece em `ready`, `state`, `ack` e `message`:
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `connected` | boolean | `true` quando o status é `connected`. |
+| `status` | string | `disconnected`, `connecting`, `registering` ou `connected`. |
+| `nick` | string \| null | Apelido atual (ou desejado durante a conexão). |
+| `network` | string \| null | Rede informada pelo servidor (ex.: `ErgoTestnet`). |
+| `host`, `port`, `tls` | string/number/boolean \| null | Servidor e transporte derivados de `wsUrl` ou do formulário local. |
+| `theme` | string | `default` ou `devtopia`. |
+| `embedded` | boolean | `true` no modo embutido. |
+| `background` | objeto \| null | `{ type, opacity, chatOpacity }` ou `null` se não houver fundo. |
+| `activeBuffer` | objeto \| null | `{ id, name, type, joined }` do buffer ativo, ou `null`. |
+
+### Comandos do host para o iframe
+
+**`ircraft:open-channel`** — abre/entra em um canal e o torna ativo.
+
+```json
+{ "source": "host", "protocol": 1, "type": "ircraft:open-channel", "id": "open-1", "channel": "#ircraft", "key": "opcional" }
+```
+
+- Exige o IRCraft conectado (`not-connected` se não estiver).
+- `channel` aceita `#`, `&`, `+` ou `!` seguido de 1–49 caracteres sem espaço ou vírgula; sem prefixo, o iframe acrescenta `#`.
+- `key` é opcional, sem espaços/vírgulas, até 64 caracteres.
+- Se o canal já existe e está `joined`, o iframe apenas ativa o buffer e responde `ack`. Senão envia `/join canal [chave]` e responde `ack` na hora; a conclusão do join chega depois como `ircraft:state` com `activeBuffer.joined: true`.
+- Erros possíveis: `not-connected`, `invalid-channel`, `invalid-key`, `send-failed`.
+
+**`ircraft:connect-server`** — conecta a um servidor e, se quiser, já entra num canal.
+
+No site/navegador:
+
+```json
+{ "source": "host", "protocol": 1, "type": "ircraft:connect-server", "id": "connect-1", "wsUrl": "wss://testnet.ergo.chat/webirc", "nick": "meuNick", "channel": "#ircraft" }
+```
+
+No app local (Node):
+
+```json
+{ "source": "host", "protocol": 1, "type": "ircraft:connect-server", "id": "connect-1", "host": "irc.libera.chat", "port": 6697, "tls": true, "nick": "meuNick", "channel": "#ircraft" }
+```
+
+- Exige estado `disconnected` (`already-connected` caso contrário).
+- `nick` é obrigatório: até 30 caracteres, sem espaços nem `, * ? ! @ : # &`.
+- `channel` é opcional e passa pela mesma validação de canal.
+- `username` e `realname` são opcionais (usados só na conexão; não aparecem no `state`).
+- No site, `wsUrl` é obrigatório e precisa ser `wss://` (ou `ws://` quando a própria página está em `http://` local). No app local, `host` é obrigatório, `port` padrão 6697 e `tls` padrão `true`.
+- O iframe preenche o formulário com os dados, inicia a conexão e responde `ack` imediatamente com `status: "connecting"`; o progresso chega por `ircraft:state` (`connecting` → `registering` → `connected`) e as mensagens do servidor/MOTD por `ircraft:message`.
+- Erros possíveis: `already-connected`, `invalid-nick`, `invalid-channel`, `invalid-ws-url`, `invalid-host`, `invalid-port`, `connect-failed`.
+
+**`ircraft:disconnect`** — desconecta e volta à tela de conexão.
+
+```json
+{ "source": "host", "protocol": 1, "type": "ircraft:disconnect", "id": "disconnect-1" }
+```
+
+Responde `ack` com `state.status: "disconnected"`, ou erro `not-connected` se já estiver desconectado.
+
+### Respostas e eventos do iframe para o host
+
+**`ircraft:ack`** — comando aceito:
+
+```json
+{ "source": "ircraft", "type": "ircraft:ack", "protocol": 1, "id": "open-1", "action": "ircraft:open-channel", "ok": true, "state": { } }
+```
+
+**`ircraft:error`** — comando recusado (mesma origem/fonte válida):
+
+```json
+{ "source": "ircraft", "type": "ircraft:error", "protocol": 1, "id": "open-1", "action": "ircraft:open-channel", "ok": false, "error": { "code": "invalid-channel", "message": "Nome de canal inválido..." }, "state": { } }
+```
+
+Códigos: `unsupported-protocol`, `invalid-channel`, `invalid-key`, `not-connected`, `already-connected`, `invalid-nick`, `invalid-ws-url`, `invalid-host`, `invalid-port`, `connect-failed`, `send-failed`, `unknown-command`.
+
+**`ircraft:state`** — mudanças de conexão, apelido, buffer ativo, tema ou fundo:
+
+```json
+{ "source": "ircraft", "type": "ircraft:state", "protocol": 1, "state": { } }
+```
+
+**`ircraft:message`** — uma mensagem nova em qualquer buffer (canal, privada, painel do servidor, MOTD, join/part/nick/tópico etc.):
+
+```json
+{
+  "source": "ircraft",
+  "type": "ircraft:message",
+  "protocol": 1,
+  "bufferId": "#ircraft",
+  "buffer": { "id": "#ircraft", "name": "#ircraft", "type": "channel", "joined": true },
+  "message": { "id": "m-123", "nick": "alice", "text": "olá", "kind": "chat", "self": false, "ts": "2026-12-27T18:30:00.000Z", "target": "#ircraft" },
+  "state": { }
+}
+```
+
+`message.kind` segue os tipos do `EventBus`: `chat`, `action`, `notice`, `system`, `error`, `motd`, `join`, `part`, `quit`, `kick`, `nick`, `topic`, `mode`. `self` indica mensagem enviada pelo próprio usuário. Textos são sempre string simples (sem HTML).
+
+### Exemplo de página hospedeira
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<title>Host de teste do IRCraft</title>
+<iframe id="ircraft" style="width:100%;height:640px;border:0"></iframe>
+<pre id="log"></pre>
+<script>
+  const SITE = 'https://gcavalcanti00.github.io';
+  const frame = document.getElementById('ircraft');
+  const log = (x) => document.getElementById('log').append(JSON.stringify(x) + '\n');
+  frame.src = SITE + '/ircraft/?embed=1&theme=devtopia&bg=stars&parentOrigin='
+    + encodeURIComponent(location.origin);
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== SITE) return;                  // origem do site
+    if (event.source !== frame.contentWindow) return;    // só o nosso iframe
+    const data = event.data;
+    if (!data || data.source !== 'ircraft') return;      // só mensagens do IRCraft
+    if (data.type === 'ircraft:ready') {
+      log({ pronto: data.version, estado: data.state });
+      // Exemplo: conectar ao Ergo Testnet e entrar num canal.
+      frame.contentWindow.postMessage({
+        source: 'host', protocol: 1, type: 'ircraft:connect-server',
+        id: 'c1', wsUrl: 'wss://testnet.ergo.chat/webirc', nick: 'hostTeste', channel: '#ircraft'
+      }, SITE);
+      frame.contentWindow.postMessage({
+        source: 'host', protocol: 1, type: 'ircraft:open-channel',
+        id: 'o1', channel: '#ircraft'
+      }, SITE);
+    } else if (data.type === 'ircraft:message') {
+      log({ canal: data.bufferId, de: data.message.nick, texto: data.message.text });
+    } else if (data.type === 'ircraft:error') {
+      log({ erro: data.error });
+    }
+  });
+
+  frame.addEventListener('load', () => {
+    frame.contentWindow.postMessage({ source: 'host', protocol: 1, type: 'ircraft:host-hello', name: 'HostTeste' }, SITE);
+  });
+</script>
+```
+
+Para um host em outra origem, acrescente `parentOrigin=<origem do host>` na URL do iframe; sem isso o iframe só aceita a própria origem e não responde ao host. A página real de teste está em `test/embed_host.html` e serve de exemplo completo, com log visual dos eventos.
+
 ## Testes
 
 ```bash
@@ -115,6 +394,7 @@ npm run test:e2e        # real contra irc.libera.chat:6697 (TLS) — precisa de 
 npm run test:ui         # E2E da interface local com Chromium headless (Playwright Python)
 npm run build:site      # regenera docs/ a partir de public/ + src/
 npm run test:site       # E2E do site: build + proxy WS local + Ergo Testnet real
+npm run test:embed      # E2E de tema, embed, fundo dinâmico e ponte postMessage
 npm run test:published  # verifica a URL publicada no GitHub Pages + capturas
 ```
 
@@ -122,6 +402,7 @@ npm run test:published  # verifica a URL publicada no GitHub Pages + capturas
 - `npm run test:e2e` usa apelidos descartáveis e um canal temporário `#ircraft-selftest-...`, e sai com PART/QUIT. O log fica em `test/results/e2e-libera-tls.log`.
 - `npm run test:ui` sobe o servidor local com o EcoBot e o app em portas livres, testa desktop e mobile e, ao final, faz um fluxo real TLS no Libera. Requer Python com Playwright e Chromium em `/usr/bin/chromium`; use `python3 test/ui_e2e.py --no-libera` para pular a parte pública. Capturas e log ficam em `test/results/`.
 - `npm run test:site` gera `docs/`, sobe o servidor IRC local + `test/localIrcWsProxy.js` + um servidor estático de `docs/`, testa o site no Chromium (desktop e mobile) e depois abre dois navegadores reais no Ergo Testnet. Capturas em `test/results/site-*.png`, log em `test/results/site-e2e.log`. Use `python3 test/site_e2e.py --no-public` para rodar só a parte local.
+- `npm run test:embed` sobe `test/embed_host.html` em um servidor local e carrega o IRCraft em iframe cross-origin com `embed=1&parentOrigin=<origem do host>`; confere o handshake `hello`/`ready`, `connect-server`, `open-channel`, `disconnect`, o recebimento de `ircraft:message` enviado por um segundo cliente real, o tema DevTopia, o modo normal, as opções de fundo (stars, image, video em loop, waves), as opacidades e as rejeições de segurança (protocolo errado, canal inválido, `bgSrc` inseguro, `parentOrigin` diferente). Use `python3 test/embed_e2e.py --site URL` para apontar para outro endereço; por padrão testa a URL publicada. Log em `test/results/embed-check.log`, relatório em `test/results/embed-report.json`, capturas `test/results/embed-*.png`.
 - `npm run test:published` abre https://gcavalcanti00.github.io/ircraft/ no Chromium, confere que a página e todos os assets carregam sem 404 e faz uma conexão real por `wss://` no Ergo Testnet. Capturas em `test/results/published-*.png`, log em `test/results/published-check.log`.
 
 ### Servidor IRC local e proxy WebSocket de testes
@@ -157,9 +438,9 @@ O `test/localIrcWsProxy.js` implementa o mínimo de RFC 6455 (handshake, frames 
 | Fachada do site | `src/browser/browserClient.js` | `BrowserIrcClient`: mesma superfície do `IrcClient` (connect, executeInput, disconnect, snapshot, events, scriptHost, comandos), trocando apenas o transporte para WebSocket. |
 | Scripts/mods | `src/scripts/scriptHost.js` | Contrato de extensão: aliases, ganchos de entrada/saída, eventos e descrição dos scripts registrados. Usado pelos dois modos. |
 | Servidor local | `src/server/httpServer.js`, `server.js` | HTTP estático da interface, API JSON (`/api/health`, `/api/state`, `/api/commands`, `/api/connect`, `/api/input`, `/api/disconnect`) e SSE (`/api/events`). CSP com `connect-src 'self' ws: wss:`. |
-| Interface | `public/index.html`, `public/styles.css`, `public/js/app.js` | Tela de conexão, workspace, buffers, mensagens agrupadas, compositor, paleta, modais de canais/nick, membros, toasts, drawers mobile. Todo texto de terceiros entra por `textContent` (sem `innerHTML` com dados do IRC). Detecta o modo site por `window.IRCRAFT_MODE`. |
-| Build do site | `scripts/build-site.mjs` | Copia `public/` e os módulos necessários para `docs/`, injeta `js/site-mode.js`, reescreve caminhos absolutos para relativos, cria `.nojekyll` e falha se sobrar caminho absoluto. |
-| Testes | `test/unit.test.js`, `test/integration.test.js`, `test/localIrcServer.js`, `test/localIrcWsProxy.js`, `test/e2e-libera.js`, `test/ui_e2e.py`, `test/site_e2e.py`, `test/check_published.py` | Unitários, integração local, E2E Libera, E2E da interface local, E2E do site e verificação da URL publicada. |
+| Interface | `public/index.html`, `public/styles.css`, `public/js/app.js` | Tela de conexão, workspace, buffers, mensagens agrupadas, compositor, paleta, modais de canais/nick, membros, toasts, drawers mobile. Todo texto de terceiros entra por `textContent` (sem `innerHTML` com dados do IRC). Detecta o modo site por `window.IRCRAFT_MODE`. Na v2.1 ganha tema DevTopia, modo embutido, fundo dinâmico e ponte postMessage — só camadas visuais/ponte, sem tocar no núcleo. |
+| Build do site | `scripts/build-site.mjs` | Copia `public/` e os módulos necessários para `docs/` (incluindo `assets/logo-devtp.svg`, `assets/bg-demo.png` e `assets/bg-demo.webm`), injeta `js/site-mode.js`, reescreve caminhos absolutos para relativos, cria `.nojekyll` e falha se sobrar caminho absoluto. |
+| Testes | `test/unit.test.js`, `test/integration.test.js`, `test/localIrcServer.js`, `test/localIrcWsProxy.js`, `test/e2e-libera.js`, `test/ui_e2e.py`, `test/site_e2e.py`, `test/embed_host.html`, `test/embed_e2e.py`, `test/check_published.py` | Unitários, integração local, E2E Libera, E2E da interface local, E2E do site, E2E de embed/tema/fundo/ponte e verificação da URL publicada. |
 
 ### Detalhes do transporte WebSocket
 
@@ -256,11 +537,24 @@ git commit -m "site: regenerar build"
 git push origin main
 ```
 
-O build copia `public/index.html`, `public/styles.css`, `public/assets/logo.svg`, `public/js/app.js`, cria `docs/js/site-mode.js` (`window.IRCRAFT_MODE = 'browser'` e o caminho relativo do módulo), copia `src/browser/browserClient.js` e os módulos de `src/core/` e `src/scripts/` usados no navegador, adiciona `.nojekyll` e converte qualquer `href="/..."`/`src="/..."` para relativo. Se sobrar caminho absoluto, o build falha.
+O build copia `public/index.html`, `public/styles.css`, `public/js/app.js`, os assets `public/assets/logo.svg`, `public/assets/logo-devtp.svg`, `public/assets/bg-demo.png` e `public/assets/bg-demo.webm`, cria `docs/js/site-mode.js` (`window.IRCRAFT_MODE = 'browser'` e o caminho relativo do módulo), copia `src/browser/browserClient.js` e os módulos de `src/core/` e `src/scripts/` usados no navegador, adiciona `.nojekyll` e converte qualquer `href="/..."`/`src="/..."` para relativo. Se sobrar caminho absoluto, o build falha.
 
 Para publicar em outro repositório ou domínio, rode o build e aponte o GitHub Pages para `docs/`; os caminhos são relativos ao subdiretório, então funciona em `usuario.github.io/qualquer-nome/`.
 
 ## Decisões e suposições explícitas
+
+### v2.1
+
+- **Versão 2.1, não 3.0.** Tema, embed, fundo e ponte são camadas de interface/ponte; o núcleo IRC, o `ScriptHost` e o contrato de mods não mudaram. A numeração menor reflete isso.
+- **Cores do DevTopia extraídas do protótipo real.** Paleta, gradientes, raios, sombras e bordas vieram do CSS de `gcavalcanti00/devtopia-prototype`; nenhuma cor de tema foi inventada. O logo ganhou uma variante SVG na mesma paleta, sem alterar a marca.
+- **Tema persistido e sobrescrito por URL.** O seletor grava `ircraft.theme.v1` no `localStorage`; `?theme=` tem prioridade na carga e o seletor atualiza a URL com `history.replaceState` para o estado ficar reproduzível.
+- **`parentOrigin` é a única origem autorizada.** Sem ele, o padrão é a própria origem do iframe. Em host cross-origin é obrigatório informar a origem do host; com origem diferente o iframe não envia `ready` nem eventos (testado). O iframe nunca usa `postMessage(..., '*')`.
+- **Ponte sem credenciais.** Nenhum comando aceita senha/token; `username`/`realname` são opcionais e não aparecem no estado; o estado expõe só conexão, tema, fundo e buffer ativo.
+- **`bgSrc` restrito.** Só `http(s)` ou relativo same-origin; `data:`, `blob:`, `javascript:`, `file:` e `//` são rejeitados. O parâmetro nunca é interpretado como HTML/script.
+- **Vídeo demo em WebM (VP9).** O Chromium usado nos testes não decodifica H.264; WebM toca no Chromium e é suportado pelos navegadores modernos. O parâmetro `bgSrc` aceita qualquer URL/arquivo suportado pelo navegador.
+- **`bgOpacity` e `chatOpacity` são opacidades distintas.** `bgOpacity` controla a camada de mídia/cena; `chatOpacity` controla o véu atrás das mensagens. O padrão (`0.65`/`0.55`) e os limites `0`–`1` foram escolhidos para manter legibilidade sem parâmetro extra.
+- **Cenas em canvas respeitam `prefers-reduced-motion`.** Com a preferência ativa, `stars`/`waves` desenham um quadro estático em vez de animar.
+- **`bg`/`bgSrc` lidos só na carga.** Trocar parâmetros na URL depois de carregar não recria o fundo; recarregue o iframe para aplicar outros valores.
 
 ### v2.0
 
@@ -297,6 +591,10 @@ Para publicar em outro repositório ou domínio, rode o build e aponte o GitHub 
 - Notificações nativas do sistema, upload de arquivos, sons/temas e aplicativo mobile nativo.
 - Autenticação no servidor HTTP local.
 - Testes em navegadores além do Chromium headless (Firefox/Safari) e em celulares físicos.
+- Editor visual de temas, mais temas além de Padrão/DevTopia e temas carregados por script.
+- Fundo dinâmico configurável pela interface (hoje só por URL) e mais cenas além de `stars`/`waves`.
+- Comandos adicionais na ponte (listar canais, enviar mensagem, trocar de buffer) além de `open-channel`, `connect-server` e `disconnect`.
+- Teste do embed dentro do protótipo real do DevTopia; a integração foi validada com a página hospedeira de teste `test/embed_host.html`, que reproduz o papel de host.
 
 ## Estrutura de pastas
 
@@ -315,7 +613,8 @@ Para publicar em outro repositório ou domínio, rode o build e aponte o GitHub 
 │   ├── browser/              # BrowserIrcClient (fachada do site)
 │   ├── scripts/              # ScriptHost (contrato de mods/scripts)
 │   └── server/               # HTTP, API JSON, SSE e arquivos estáticos
-├── public/                   # interface web (HTML, CSS, JS, logo SVG)
+├── public/                   # interface web (HTML, CSS, JS, logo SVG e assets de fundo)
+│   └── assets/               # logo.svg, logo-devtp.svg, bg-demo.png, bg-demo.webm
 └── test/
     ├── unit.test.js
     ├── integration.test.js
@@ -324,6 +623,8 @@ Para publicar em outro repositório ou domínio, rode o build e aponte o GitHub 
     ├── e2e-libera.js
     ├── ui_e2e.py
     ├── site_e2e.py
+    ├── embed_host.html       # página hospedeira de teste (iframe + ponte postMessage)
+    ├── embed_e2e.py          # E2E de tema/embed/fundo/ponte
     ├── check_published.py
     └── results/              # capturas e logs das execuções reais
 ```

@@ -1,5 +1,56 @@
 # Changelog e roadmap — IRCraft
 
+## v2.1 — 2026-12-27 — Tema DevTopia, modo embutido, fundo dinâmico e ponte postMessage
+
+O IRCraft ganha camadas de interface para ser embutido como subjanela do DevTopia, sem mudar o núcleo IRC, os comandos, os eventos, o `ScriptHost` ou o contrato de mods estilo mIRC. A versão é **2.1** (não 3.0) justamente porque a lógica IRC não mudou: só tema, embed, fundo e ponte.
+
+### Entregue
+
+- **Tema DevTopia real** (`public/styles.css`, `public/js/app.js`):
+  - paleta, gradientes, bordas, raios e sombras extraídos do CSS do protótipo `gcavalcanti00/devtopia-prototype` (`#edf4ff`, `#a9bad0`, `#354b62`, `#101e2d`, `#c793ff`, `#72eee5`, `#02070dcc`, fundo `#091522`/`#050b12`, topbar `#0d1b2aeb`, workspace `#09131f`, fonte Inter);
+  - seletor **Tema** na tela de conexão e na barra lateral do workspace (Padrão / DevTopia), persistido em `localStorage` (`ircraft.theme.v1`);
+  - `?theme=devtopia` e `?theme=default` (aliases `aircraft`, `padrao`, `padrão`) com prioridade sobre o valor salvo; o seletor atualiza a URL via `history.replaceState`;
+  - logo `assets/logo-devtp.svg` (mesma marca na paleta DevTopia) trocado automaticamente no tema; `meta[name=theme-color]` acompanha o tema.
+- **Modo embutido** (`?embed=1`):
+  - esconde `.topbar`, `.hero`, `.connect-top` e `.connect-footer`; zera margem/padding de `html`/`body`; tela de conexão full-bleed; workspace 100% sem margem, borda ou raio;
+  - controles próprios de embed na sidebar (`#embed-controls`: tema, **Apelido**, **Desconectar**) e botão de menu no cabeçalho do chat;
+  - modo normal sem parâmetros permanece com cabeçalho, hero e margens originais.
+- **Fundo dinâmico do chat** (`?bg=...`), como uma janela translúcida de MMORPG:
+  - `bg=image` (imagem estática), `bg=video` (vídeo mudo, em loop, `autoplay` e `playsinline`), `bg=stars` e `bg=waves` (cenas animadas em `<canvas>` próprio, com 150 estrelas ou quatro camadas de ondas nas cores do DevTopia); `bg=scene&scene=stars|waves` como alias; `none`/`off`/`0` desligam;
+  - `bgOpacity` (padrão 0.65) controla a opacidade da camada de mídia/cena; `chatOpacity` (padrão 0.55) controla o véu translúcido atrás de mensagens, cabeçalho e compositor; ambos aceitam 0–1, porcentagem ou 1–100;
+  - texto com `text-shadow` forte e véu com variáveis CSS (`--chat-surface-rgb`, `--chat-veil-alpha`, `--bg-layer-opacity`) para continuar legível com opacidade baixa; tema DevTopia ajusta a cor do véu;
+  - `bgSrc` aceita apenas `http(s)` ou caminho relativo same-origin; rejeita `//`, `data:`, `blob:`, `javascript:`, `file:`; nada do parâmetro vira HTML/script; cenas respeitam `prefers-reduced-motion`;
+  - assets de demonstração `assets/bg-demo.png` (1280×720) e `assets/bg-demo.webm` (VP9, 4 s, 960×540, sem áudio); o vídeo é WebM porque o Chromium do ambiente não decodifica H.264.
+- **Ponte postMessage** (protocolo 1, só no modo embutido):
+  - origem permitida via `parentOrigin` (padrão: mesma origem), validação de `event.origin`, `event.source === window.parent`, `data.source === 'host'` e `type` iniciado por `ircraft:`; envio sempre para `PARENT_ORIGIN`, nunca `*`;
+  - handshake `ircraft:host-hello` → `ircraft:ready` (com `version`, `theme`, `capabilities` e `state`); o iframe também envia `ready` automático ao iniciar;
+  - comandos `ircraft:open-channel`, `ircraft:connect-server` (browser: `wsUrl`; local: `host`/`port`/`tls`) e `ircraft:disconnect`;
+  - respostas `ircraft:ack`, `ircraft:error` (códigos `unsupported-protocol`, `invalid-channel`, `invalid-key`, `not-connected`, `already-connected`, `invalid-nick`, `invalid-ws-url`, `invalid-host`, `invalid-port`, `connect-failed`, `send-failed`, `unknown-command`) e eventos `ircraft:state` e `ircraft:message` (para cada mensagem nova, com buffer e estado);
+  - estado sem credenciais (sem senha/token; `username`/`realname` não aparecem no `state`);
+  - documentação completa com exemplo de host no `README.md`; página de teste `test/embed_host.html`.
+- **Build e publicação:** `scripts/build-site.mjs` copia os novos assets; `docs/` regenerado; site publicado em https://gcavalcanti00.github.io/ircraft/.
+- **Testes:**
+  - `test/embed_host.html` + `test/embed_e2e.py` (`npm run test:embed`): página hospedeira local com iframe cross-origin do site, handshake, `connect-server`, `open-channel`, `disconnect`, mensagem nova vinda de um segundo cliente real, tema DevTopia, modo normal, fundos stars/image/video/waves, opacidades, rejeições de segurança (`protocol: 99`, canal inválido, `bgSrc` inseguro, `parentOrigin` errado);
+  - `test/check_published.py` passa a verificar também `assets/logo-devtp.svg`, `assets/bg-demo.png` e `assets/bg-demo.webm` com HTTP 200;
+  - `test/integration.test.js`: espera explícita de `topicSetBy` em Alice antes do assert (elimina corrida intermitente já observada).
+
+### Verificado ao vivo
+
+- `npm run test:embed -- --site http://127.0.0.1:8123/` (build local): 39 checagens e 12 capturas, sem erros de console/página — tema, embed sem margens, fundo stars animado, imagem 1280×720, vídeo WebM tocando (mudo, loop, `currentTime` avançando), ondas em canvas, opacidades refletidas no véu, ponte com segundo cliente real, rejeições de segurança e modo normal intacto. Log `test/results/embed-check.log`, relatório `test/results/embed-report.json`.
+- `npm run test:embed` contra a URL publicada e `npm run test:published` — ver `test/results/embed-check.log`, `test/results/published-check.log` e capturas `test/results/embed-*.png` / `published-*.png`.
+- Testes existentes (`npm test`, `test:e2e`, `test:ui`, `test:site`) executados novamente para confirmar que o núcleo e o modo normal não quebraram.
+
+### Decisões e suposições da v2.1
+
+- **Versão 2.1**, por serem camadas de interface/ponte sobre o mesmo núcleo IRC.
+- **Cores reais do DevTopia** extraídas do CSS do protótipo; nenhuma cor inventada. O logo ganhou variante SVG na paleta do tema.
+- **`parentOrigin` é a única origem autorizada**; em host cross-origin é obrigatório informá-la. Sem ela, o iframe só fala com a própria origem.
+- **Ponte sem credenciais** e com validação estrita de origem/fonte; o host também deve validar origem, `source` e janela.
+- **`bgSrc` restrito a http(s)/same-origin**, sem HTML/script; URL externa depende do servidor remoto permitir o carregamento.
+- **Vídeo demo em WebM (VP9)** por limitação de H.264 no Chromium de teste.
+- **`bg`/`bgSrc` lidos na carga**; para trocar o fundo, recarregue o iframe com outros parâmetros.
+- **Página hospedeira de teste em vez do protótipo real do DevTopia**: a integração foi validada com `test/embed_host.html`, que exerce o papel de host e usa a URL publicada do IRCraft; alterar o protótipo do DevTopia ficou fora do escopo.
+
 ## v2.0 — 2026-12-27 — Site permanente no GitHub Pages
 
 O IRCraft vira também um **site estático permanente** em https://gcavalcanti00.github.io/ircraft/, com o núcleo IRC rodando no próprio navegador e falando WebSocket (wss). O app local em Node continua igual em uso e passa a compartilhar o mesmo núcleo.

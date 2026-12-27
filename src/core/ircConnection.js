@@ -232,12 +232,12 @@ export class IrcConnection {
   }
 
   /** Encerra com QUIT e garante o fechamento do socket mesmo se o servidor demorar. */
-  disconnect(reason = 'IRCraft v2.0', { graceMs = 1000 } = {}) {
+  disconnect(reason = 'IRCraft v2.1', { graceMs = 1000 } = {}) {
     const socket = this.socket;
     if (!socket) return;
     this._closing = true;
     if (this.isOpen) {
-      const clean = String(reason ?? '').replace(/[\r\n]+/g, ' ').trim() || 'IRCraft v2.0';
+      const clean = String(reason ?? '').replace(/[\r\n]+/g, ' ').trim() || 'IRCraft v2.1';
       this._writeLine(formatIrcLine({ command: 'QUIT', params: [clean] }));
       socket.end();
       clearTimeout(this._quitTimer);

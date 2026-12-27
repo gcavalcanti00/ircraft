@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevTopia · teste de janela embutida do IRCraft</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #edf4ff;
+      --muted: #a9bad0;
+      --edge: #354b62;
+      --panel: #101e2d;
+      --violet: #c793ff;
+      --aqua: #72eee5;
+      --shadow: #02070dcc;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      background:
+        radial-gradient(ellipse at 45% -10%, #173752 0, transparent 48%),
+        linear-gradient(160deg, #091522, #050b12 80%);
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .shell {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+    }
+    .panel {
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid #31475c;
+      border-radius: 18px;
+      background: #09131f;
+      box-shadow: 0 20px 55px #0007;
+      overflow: hidden;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 13px;
+      overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center;
+      border: 1px solid #6b7990;
+      background: linear-gradient(145deg, #1a5367, #24183e);
+      color: #c9a1ff; font-weight: 900; letter-spacing: -0.04em;
+      box-shadow: inset 0 0 14px #8ff9ff22;
+    }
+    .brand-copy strong { display: block; font-weight: 850; letter-spacing: -0.02em; font-size: 1.02rem; }
+    .brand-copy span { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 1px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      align-self: flex-start;
+      padding: 5px 10px;
+      border: 1px solid #815aa0;
+      border-radius: 999px;
+      background: #281c38;
+      color: #e8d5ff;
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #f6c35b; }
+    .status-pill.ready .dot { background: #72eee5; box-shadow: 0 0 0 4px rgba(114,238,229,.14); }
+    .status-pill.error .dot { background: #ff7a93; }
+    .section-label {
+      color: #a9bad0; font-size: 0.64rem; font-weight: 850;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .form { display: grid; gap: 9px; }
+    .field { display: grid; gap: 5px; }
+    .field span { color: #c3d2e5; font-size: 0.64rem; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+    .field input {
+      width: 100%; height: 36px; padding: 0 10px;
+      border: 1px solid var(--edge); border-radius: 9px;
+      background: #07121d; color: var(--ink); font-size: 0.78rem; outline: none;
+    }
+    .field input:focus { border-color: #c793ff; box-shadow: 0 0 0 3px rgba(199,147,255,.15); }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .btn {
+      height: 34px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--edge); background: rgba(16,30,45,.7);
+      color: #c3d2e5; font-size: 0.72rem; font-weight: 750; letter-spacing: 0.03em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:hover { border-color: #815aa0; background: #281c38; color: #efe2ff; }
+    .btn.primary {
+      border-color: #bda0dd; color: #f4edff; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;
+      background: linear-gradient(120deg, #483565, #214047);
+      box-shadow: 0 9px 25px #0005, inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    .btn.wide { grid-column: 1 / -1; }
+    .hint { color: #7b8fa7; font-size: 0.7rem; line-height: 1.45; }
+    .meta-card {
+      border: 1px solid var(--edge); border-radius: 12px; background: rgba(16,30,45,.72);
+      padding: 10px; display: grid; gap: 6px; font-size: 0.72rem;
+    }
+    .meta-row { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
+    .meta-row strong { color: #edf4ff; font-weight: 700; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 185px; }
+    .meta-row strong.ok { color: var(--aqua); }
+    .meta-row strong.warn { color: #f6c35b; }
+    .right { display: grid; grid-template-rows: minmax(0, 1fr) 148px; gap: 12px; min-width: 0; min-height: 0; }
+    .window {
+      display: flex; flex-direction: column;
+      border: 1px solid #31475c; border-radius: 18px; background: #09131f;
+      box-shadow: 0 20px 55px #0007; overflow: hidden; min-height: 0;
+    }
+    .window-bar {
+      height: 38px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+      padding: 0 12px; border-bottom: 1px solid #31475c; background: #0d1b2aeb;
+      color: var(--muted); font-size: 0.72rem;
+    }
+    .window-bar .traffic { display: inline-flex; gap: 5px; margin-right: 4px; }
+    .window-bar .traffic i { width: 8px; height: 8px; border-radius: 50%; background: #354b62; display: block; }
+    .window-bar .traffic i:nth-child(1) { background: #c793ff; }
+    .window-bar .traffic i:nth-child(2) { background: #72eee5; }
+    .window-bar strong { color: #edf4ff; font-weight: 750; }
+    .window-bar .tag {
+      margin-left: auto; padding: 2px 7px; border-radius: 999px; border: 1px solid #84b9be;
+      background: #102c36; color: #c7fff5; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .frame-wrap { flex: 1 1 auto; min-height: 0; background: #07121d; }
+    #ircraft-frame { display: block; width: 100%; height: 100%; border: 0; background: #07121d; }
+    .log-panel { padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; }
+    .log-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .log-head h2 { margin: 0; font-size: 0.68rem; font-weight: 850; letter-spacing: 0.1em; text-transform: uppercase; color: #a9bad0; }
+    .log-count { color: #72eee5; font-family: var(--mono); font-size: 0.68rem; }
+    #event-log {
+      list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 auto;
+      display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 0.68rem;
+    }
+    #event-log li { display: flex; gap: 8px; align-items: baseline; color: #a9bad0; }
+    #event-log time { color: #5d738b; flex: 0 0 auto; }
+    #event-log .badge {
+      flex: 0 0 auto; padding: 1px 6px; border-radius: 5px; font-size: 0.6rem; font-weight: 700;
+      background: #281c38; color: #e8d5ff; border: 1px solid #815aa0;
+    }
+    #event-log li.message .badge { background: #102c36; color: #c7fff5; border-color: #467d7b; }
+    #event-log li.message .text { color: #edf4ff; }
+    #event-log li.error .badge { background: rgba(255,122,147,.12); color: #ffc0cb; border-color: rgba(255,122,147,.35); }
+    #event-log li.ready .badge { background: #281c38; color: #e8d5ff; }
+    #event-log .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 280px minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="panel side">
+      <div class="brand">
+        <div class="brand-mark">DT</div>
+        <div class="brand-copy">
+          <strong>DevTopia</strong>
+          <span>Página hospedeira de teste · IRCraft v2.1</span>
+        </div>
+      </div>
+      <div id="handshake-pill" class="status-pill"><span class="dot"></span><span id="handshake-text">aguardando pronto</span></div>
+      <div class="form">
+        <div class="section-label"><span>Ponte postMessage</span><span>protocol 1</span></div>
+        <label class="field"><span>WebSocket do servidor</span><input id="host-ws" value="wss://testnet.ergo.chat/webirc" spellcheck="false"></label>
+        <label class="field"><span>Apelido (nick)</span><input id="host-nick" value="ircraft_host" spellcheck="false"></label>
+        <label class="field"><span>Canal</span><input id="host-channel" value="#ircraft-embed" spellcheck="false"></label>
+        <div class="btn-row">
+          <button id="btn-hello" class="btn" type="button">Anunciar hello</button>
+          <button id="btn-connect" class="btn primary" type="button">Entrar no servidor</button>
+          <button id="btn-open" class="btn" type="button">Abrir canal</button>
+          <button id="btn-disconnect" class="btn" type="button">Desconectar</button>
+        </div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-row"><span>iframe</span><strong id="meta-site">—</strong></div>
+        <div class="meta-row"><span>pronto</span><strong id="meta-ready" class="warn">não</strong></div>
+        <div class="meta-row"><span>versão / tema</span><strong id="meta-version">—</strong></div>
+        <div class="meta-row"><span>estado IRC</span><strong id="meta-irc">—</strong></div>
+        <div class="meta-row"><span>canal ativo</span><strong id="meta-buffer">—</strong></div>
+      </div>
+      <p class="hint">Esta página é só um hospedeiro de teste: o iframe usa <code>embed=1&amp;parentOrigin=&lt;origem desta página&gt;</code> e o tema/fundo vêm dos parâmetros da URL.</p>
+    </aside>
+    <section class="right">
+      <div class="window">
+        <div class="window-bar">
+          <span class="traffic"><i></i><i></i><i></i></span>
+          <strong>IRCraft</strong>
+          <span>subjanela do DevTopia</span>
+          <span class="tag">iframe</span>
+        </div>
+        <div class="frame-wrap">
+          <iframe id="ircraft-frame" title="IRCraft embutido no DevTopia" allow="autoplay; fullscreen"></iframe>
+        </div>
+      </div>
+      <div class="panel log-panel">
+        <div class="log-head">
+          <h2>Eventos recebidos via postMessage</h2>
+          <span id="log-count" class="log-count">0 eventos</span>
+        </div>
+        <ul id="event-log" aria-live="polite"></ul>
+      </div>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const q = new URLSearchParams(location.search);
+      const rawSite = q.get('site') || 'https://gcavalcanti00.github.io/ircraft/';
+      const siteUrl = new URL(rawSite, location.href);
+      if (!siteUrl.pathname.endsWith('/')) siteUrl.pathname += '/';
+      siteUrl.search = '';
+      siteUrl.hash = '';
+      const siteHref = siteUrl.href;
+      const siteOrigin = siteUrl.origin;
+      const frame = document.getElementById('ircraft-frame');
+      const logEl = document.getElementById('event-log');
+      const state = {
+        ready: false,
+        readyPayload: null,
+        iframeLoaded: false,
+        events: [],
+        nextId: 1,
+        siteHref,
+        siteOrigin,
+        sent: [],
+      };
+      window.__ircraftEvents = state.events;
+      window.__hostState = state;
+
+      const iframeParams = new URLSearchParams();
+      iframeParams.set('embed', '1');
+      iframeParams.set('parentOrigin', q.get('parentOrigin') || location.origin);
+      const theme = q.get('theme') || 'devtopia';
+      iframeParams.set('theme', theme);
+      for (const key of ['bg', 'bgSrc', 'bgOpacity', 'chatOpacity', 'scene']) {
+        const value = q.get(key);
+        if (value !== null && value !== '') iframeParams.set(key, value);
+      }
+      frame.src = `${siteHref}?${iframeParams.toString()}`;
+      document.getElementById('meta-site').textContent = siteOrigin.replace(/^https?:\/\//, '');
+      document.getElementById('meta-site').title = siteHref;
+
+      if (q.get('nick')) document.getElementById('host-nick').value = q.get('nick');
+      if (q.get('channel')) document.getElementById('host-channel').value = q.get('channel');
+
+      function setPill(kind, text) {
+        const pill = document.getElementById('handshake-pill');
+        pill.className = `status-pill${kind ? ` ${kind}` : ''}`;
+        document.getElementById('handshake-text').textContent = text;
+      }
+      function addLog(kind, badge, text) {
+        const li = document.createElement('li');
+        li.className = kind;
+        const time = document.createElement('time');
+        time.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const b = document.createElement('span');
+        b.className = 'badge';
+        b.textContent = badge;
+        const t = document.createElement('span');
+        t.className = 'text';
+        t.textContent = text;
+        t.title = text;
+        li.append(time, b, t);
+        logEl.appendChild(li);
+        while (logEl.children.length > 80) logEl.firstElementChild.remove();
+        logEl.scrollTop = logEl.scrollHeight;
+        document.getElementById('log-count').textContent = `${state.events.length} evento${state.events.length === 1 ? '' : 's'}`;
+      }
+      function summarize(data) {
+        if (data.type === 'ircraft:message') {
+          const m = data.message || {};
+          return `mensagem nova em ${data.buffer?.name || data.bufferId}: ${m.nick || '?'}: ${m.text || ''}`;
+        }
+        if (data.type === 'ircraft:state') {
+          const s = data.state || {};
+          return `estado: ${s.status || '?'}${s.nick ? ` · ${s.nick}` : ''}${s.activeBuffer ? ` · ${s.activeBuffer.name}` : ''}`;
+        }
+        if (data.type === 'ircraft:ack') return `ack ${data.action || ''}${data.id !== null && data.id !== undefined ? ` (id ${data.id})` : ''}`;
+        if (data.type === 'ircraft:error') return `erro ${data.error?.code || ''}: ${data.error?.message || ''}`;
+        if (data.type === 'ircraft:ready') return `pronto · v${data.version} · tema ${data.theme} · ${(data.capabilities || []).join(', ')}`;
+        return data.type || 'evento';
+      }
+      function updateMeta() {
+        const s = state.readyPayload?.state || {};
+        document.getElementById('meta-ready').textContent = state.ready ? 'sim' : 'não';
+        document.getElementById('meta-ready').className = state.ready ? 'ok' : 'warn';
+        document.getElementById('meta-version').textContent = state.readyPayload
+          ? `v${state.readyPayload.version} · ${state.readyPayload.theme}`
+          : '—';
+        document.getElementById('meta-irc').textContent = s.status ? `${s.status}${s.nick ? ` · ${s.nick}` : ''}` : '—';
+        document.getElementById('meta-buffer').textContent = s.activeBuffer ? s.activeBuffer.name : '—';
+      }
+      window.addEventListener('message', (event) => {
+        if (event.origin !== siteOrigin) return;
+        if (event.source !== frame.contentWindow) return;
+        const data = event.data;
+        if (!data || typeof data !== 'object' || data.source !== 'ircraft') return;
+        state.events.push(data);
+        if (data.type === 'ircraft:ready') {
+          state.ready = true;
+          state.readyPayload = data;
+          setPill('ready', 'pronto recebido');
+          addLog('ready', 'ready', summarize(data));
+        } else if (data.type === 'ircraft:message') {
+          addLog('message', 'message', summarize(data));
+        } else if (data.type === 'ircraft:error') {
+          addLog('error', 'error', summarize(data));
+        } else {
+          addLog('', (data.type || 'event').replace('ircraft:', ''), summarize(data));
+        }
+        if (data.state) {
+          state.readyPayload = state.readyPayload ? { ...state.readyPayload, state: data.state } : state.readyPayload;
+        }
+        updateMeta();
+      });
+
+      function post(type, payload = {}) {
+        const data = { source: 'host', protocol: 1, type, ...payload };
+        state.sent.push(data);
+        frame.contentWindow.postMessage(data, siteOrigin);
+        return data;
+      }
+      window.hostBridge = {
+        site: siteHref,
+        state,
+        hello(name = 'DevTopia') {
+          return post('ircraft:host-hello', { name });
+        },
+        connectServer(options = {}) {
+          const payload = {
+            id: options.id ?? `connect-${state.nextId++}`,
+            wsUrl: options.wsUrl ?? document.getElementById('host-ws').value,
+            nick: options.nick ?? document.getElementById('host-nick').value,
+            channel: options.channel ?? document.getElementById('host-channel').value,
+          };
+          if (options.host !== undefined) payload.host = options.host;
+          if (options.port !== undefined) payload.port = options.port;
+          if (options.tls !== undefined) payload.tls = options.tls;
+          if (options.username !== undefined) payload.username = options.username;
+          if (options.realname !== undefined) payload.realname = options.realname;
+          return post('ircraft:connect-server', payload);
+        },
+        openChannel(channel, key) {
+          const payload = { id: `open-${state.nextId++}`, channel: channel ?? document.getElementById('host-channel').value };
+          if (key !== undefined) payload.key = key;
+          return post('ircraft:open-channel', payload);
+        },
+        disconnect() {
+          return post('ircraft:disconnect', { id: `disconnect-${state.nextId++}` });
+        },
+        sendRaw(data) {
+          state.sent.push(data);
+          frame.contentWindow.postMessage(data, siteOrigin);
+        },
+      };
+
+      frame.addEventListener('load', () => {
+        state.iframeLoaded = true;
+        window.hostBridge.hello('DevTopia');
+        // Se o primeiro hello chegou antes do ouvinte do iframe existir, repete uma vez.
+        setTimeout(() => {
+          if (!state.ready) window.hostBridge.hello('DevTopia');
+        }, 900);
+      });
+
+      document.getElementById('btn-hello').addEventListener('click', () => window.hostBridge.hello('DevTopia'));
+      document.getElementById('btn-connect').addEventListener('click', () => window.hostBridge.connectServer());
+      document.getElementById('btn-open').addEventListener('click', () => window.hostBridge.openChannel());
+      document.getElementById('btn-disconnect').addEventListener('click', () => window.hostBridge.disconnect());
+    })();
+  </script>
+</body>
+</html>

@@ -87,6 +87,7 @@ test('IRC local: registro, canais, mensagens, tópico, membros, privado, nick, l
   const topicMessage = await topicMessagePromise;
   assert.match(topicMessage.message.text, /Bem-vindos ao IRCraft/);
   await waitFor(() => bob.session.buffers.get('#teste').topic === 'Bem-vindos ao IRCraft');
+  await waitFor(() => alice.session.buffers.get('#teste').topicSetBy === 'alice_ir');
   assert.equal(alice.session.buffers.get('#teste').topicSetBy, 'alice_ir');
 
   const toBob = waitEvent(bob, 'message', (p) => p.bufferId === '#teste' && p.message.kind === 'chat' && /olá bob/.test(p.message.text));
@@ -195,7 +196,7 @@ test('HTTP + SSE: health, state, commands, conectar, enviar entrada e receber ev
   const health = await (await fetch(`${base}/api/health`)).json();
   assert.equal(health.ok, true);
   assert.equal(health.name, 'IRCraft');
-  assert.equal(health.version, '2.0.0');
+  assert.equal(health.version, '2.1.0');
 
   const commands = await (await fetch(`${base}/api/commands`)).json();
   assert.equal(commands.ok, true);
@@ -242,7 +243,7 @@ test('HTTP + SSE: health, state, commands, conectar, enviar entrada e receber ev
   await waitFor(() => sseEvents.some((e) => e.event === 'hello'), 4000);
   const hello = sseEvents.find((e) => e.event === 'hello');
   assert.equal(hello.data.connection.status, 'disconnected');
-  assert.equal(hello.data.version, '2.0.0');
+  assert.equal(hello.data.version, '2.1.0');
 
   const badConnect = await fetch(`${base}/api/connect`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host: '', port: 0, nick: '' }),

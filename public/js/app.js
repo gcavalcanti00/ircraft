@@ -3,11 +3,20 @@
 // (GitHub Pages) usa o mesmo núcleo IRC rodando no navegador via WebSocket.
 // Nunca usa innerHTML com dados vindos do IRC: todo texto entra por textContent.
 
+const APP_VERSION = '2.1.0';
+const BRIDGE_PROTOCOL = 1;
 const STORAGE_KEY = 'ircraft.settings.v1';
 const ACTIVE_KEY = 'ircraft.active.v1';
+const THEME_KEY = 'ircraft.theme.v1';
 const MAX_MESSAGES = 800;
 const MAX_CHANNEL_ROWS = 250;
 const BROWSER_MODE = typeof window !== 'undefined' && window.IRCRAFT_MODE === 'browser';
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const EMBED_MODE = parseBooleanParam(URL_PARAMS.get('embed'));
+const URL_THEME = normalizeTheme(URL_PARAMS.get('theme'));
+const PARENT_ORIGIN = EMBED_MODE
+  ? (parseOrigin(URL_PARAMS.get('parentOrigin')) || window.location.origin)
+  : window.location.origin;
 
 const NICK_COLORS = [
   '#ffb27a', '#7dd3fc', '#86efac', '#fda4af', '#c4b5fd', '#fde68a',
@@ -40,6 +49,19 @@ const $ = (id) => document.getElementById(id);
 const dom = {};
 let eventSource = null;
 let browserClient = null;
+let bridgeReady = false;
+let currentTheme = 'default';
+const background = {
+  type: null,
+  src: null,
+  opacity: 0.65,
+  chatOpacity: 0.55,
+  mediaEl: null,
+  canvasEl: null,
+  resizeObserver: null,
+  frame: null,
+  cleanup: null,
+};
 
 const UI_EVENTS = new Set([
   'connection', 'message', 'buffer', 'buffer:remove', 'buffer:rename',
@@ -92,6 +114,309 @@ function normalizeChannelList(raw) {
     ...raw,
     items: Array.isArray(raw.items) ? raw.items : [],
   };
+}
+
+// -----------------------------------------------------------------------------
+// Parâmetros de URL: tema, modo embutido e fundo dinâmico do chat
+// -----------------------------------------------------------------------------
+
+function parseBooleanParam(value) {
+  return ['1', 'true', 'yes', 'sim', 'on'].includes(String(value ?? '').trim().toLowerCase());
+}
+
+function normalizeTheme(value) {
+  const v = String(value ?? '').trim().toLowerCase();
+  if (v === 'devtopia') return 'devtopia';
+  if (['default', 'ircraft', 'padrao', 'padrão'].includes(v)) return 'default';
+  return null;
+}
+
+function parseOrigin(value) {
+  try {
+    const url = new URL(String(value ?? ''));
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url.origin;
+  } catch {
+    // origem inválida: quem chama usa o padrão same-origin
+  }
+  return null;
+}
+
+function parseOpacity(raw, fallback) {
+  if (raw === null || raw === undefined || String(raw).trim() === '') return fallback;
+  let value = parseFloat(String(raw).trim().replace('%', ''));
+  if (!Number.isFinite(value)) return fallback;
+  if (String(raw).trim().endsWith('%') || (value > 1 && value <= 100)) value /= 100;
+  return Math.min(1, Math.max(0, value));
+}
+
+function normalizeBackgroundType(raw) {
+  const value = String(raw ?? '').trim().toLowerCase();
+  if (!value || ['none', 'off', '0'].includes(value)) return null;
+  if (['image', 'video', 'stars', 'waves'].includes(value)) return value;
+  if (value === 'scene') {
+    const scene = String(URL_PARAMS.get('scene') ?? 'stars').trim().toLowerCase();
+    return scene === 'waves' ? 'waves' : 'stars';
+  }
+  return null;
+}
+
+function resolveBackgroundSrc(raw) {
+  const value = String(raw ?? '').trim();
+  if (!value) return null;
+  if (value.startsWith('//')) return null;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)) {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+  try {
+    const url = new URL(value, window.location.href);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    if (url.origin !== window.location.origin) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function readStoredTheme() {
+  try {
+    return normalizeTheme(localStorage.getItem(THEME_KEY));
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme(theme, { persist = false, updateUrl = false } = {}) {
+  currentTheme = normalizeTheme(theme) || 'default';
+  document.documentElement.dataset.theme = currentTheme;
+  for (const select of document.querySelectorAll('.theme-select')) select.value = currentTheme;
+  const logoSrc = new URL(
+    currentTheme === 'devtopia' ? 'assets/logo-devtp.svg' : 'assets/logo.svg',
+    document.baseURI,
+  ).href;
+  for (const logo of document.querySelectorAll('img.brand-mark')) logo.src = logoSrc;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', currentTheme === 'devtopia' ? '#07121d' : '#0b0f15');
+  if (persist) {
+    try { localStorage.setItem(THEME_KEY, currentTheme); } catch { /* armazenamento indisponível */ }
+  }
+  if (updateUrl) {
+    try {
+      const url = new URL(window.location.href);
+      if (currentTheme === 'devtopia') url.searchParams.set('theme', 'devtopia');
+      else url.searchParams.delete('theme');
+      history.replaceState(null, '', url.toString());
+    } catch { /* URL não alterável */ }
+  }
+  if (EMBED_MODE && bridgeReady) postBridgeState();
+}
+
+function initTheme() {
+  applyTheme(URL_THEME || readStoredTheme() || 'default');
+  for (const select of document.querySelectorAll('.theme-select')) {
+    select.addEventListener('change', () => applyTheme(select.value, { persist: true, updateUrl: true }));
+  }
+}
+
+function applyEmbedMode() {
+  if (!EMBED_MODE) return;
+  document.documentElement.dataset.embed = '1';
+  document.documentElement.classList.add('embed');
+  if (dom.embedControls) dom.embedControls.hidden = false;
+}
+
+function bindEmbedControls() {
+  if (dom.embedBtnNick) dom.embedBtnNick.addEventListener('click', openNickModal);
+  if (dom.embedBtnDisconnect) dom.embedBtnDisconnect.addEventListener('click', handleDisconnect);
+  if (dom.embedBtnSidebar) {
+    dom.embedBtnSidebar.addEventListener('click', () => {
+      setDrawer(state.drawer === 'sidebar' ? null : 'sidebar');
+    });
+  }
+}
+
+function drawStars(ctx, width, height, t, stars) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, '#040a11');
+  sky.addColorStop(0.55, '#091522');
+  sky.addColorStop(1, '#102a3a');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+  const glow = ctx.createRadialGradient(width * 0.72, height * 0.18, 0, width * 0.72, height * 0.18, Math.max(width, height) * 0.72);
+  glow.addColorStop(0, 'rgba(114,238,229,0.20)');
+  glow.addColorStop(0.45, 'rgba(199,147,255,0.12)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  for (const star of stars) {
+    const y = (((star.y + t * star.speed) % 1) * (height + 20)) - 10;
+    const twinkle = 0.55 + 0.45 * Math.sin(t * star.twinkle + star.phase);
+    ctx.globalAlpha = star.alpha * twinkle;
+    ctx.fillStyle = star.color;
+    ctx.beginPath();
+    ctx.arc(star.x * width, y, star.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawWaves(ctx, width, height, t) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, '#07121d');
+  sky.addColorStop(0.5, '#122638');
+  sky.addColorStop(1, '#091522');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+  const glow = ctx.createRadialGradient(width * 0.25, height * 0.22, 0, width * 0.25, height * 0.22, Math.max(width, height) * 0.55);
+  glow.addColorStop(0, 'rgba(199,147,255,0.22)');
+  glow.addColorStop(0.5, 'rgba(114,238,229,0.10)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  const colors = ['rgba(199,147,255,0.32)', 'rgba(114,238,229,0.30)', 'rgba(48,35,77,0.74)', 'rgba(9,19,31,0.96)'];
+  for (let layer = 0; layer < 4; layer += 1) {
+    const base = height * (0.54 + layer * 0.095);
+    const amp = 14 + layer * 11;
+    const speed = 0.45 + layer * 0.24;
+    const phase = layer * 1.7;
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    for (let x = 0; x <= width; x += 8) {
+      const u = x / Math.max(1, width);
+      const y = base
+        + Math.sin(u * Math.PI * 2 * 1.2 + t * speed + phase) * amp
+        + Math.sin(u * Math.PI * 2 * 2.7 - t * speed * 0.6) * amp * 0.35;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = colors[layer];
+    ctx.fill();
+  }
+}
+
+function startBackgroundScene(kind, canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const stars = Array.from({ length: 150 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 0.5 + Math.random() * 1.8,
+    speed: 0.008 + Math.random() * 0.028,
+    twinkle: 0.6 + Math.random() * 2.4,
+    phase: Math.random() * Math.PI * 2,
+    alpha: 0.35 + Math.random() * 0.65,
+    color: Math.random() > 0.72 ? '#72eee5' : (Math.random() > 0.55 ? '#c793ff' : '#edf4ff'),
+  }));
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let started = performance.now();
+  const render = (t) => {
+    if (!width || !height) return;
+    if (kind === 'stars') drawStars(ctx, width, height, t, stars);
+    else drawWaves(ctx, width, height, t);
+  };
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    const nextW = Math.max(1, Math.round(rect.width));
+    const nextH = Math.max(1, Math.round(rect.height));
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (nextW === width && nextH === height && nextDpr === dpr) return;
+    width = nextW;
+    height = nextH;
+    dpr = nextDpr;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render(reduced ? 0 : (performance.now() - started) / 1000);
+  };
+  const tick = (now) => {
+    if (reduced) return;
+    render((now - started) / 1000);
+    background.frame = requestAnimationFrame(tick);
+  };
+  resize();
+  if (typeof ResizeObserver !== 'undefined') {
+    background.resizeObserver = new ResizeObserver(resize);
+    background.resizeObserver.observe(canvas);
+  }
+  if (!reduced) background.frame = requestAnimationFrame(tick);
+  background.cleanup = () => {
+    if (background.frame) cancelAnimationFrame(background.frame);
+    if (background.resizeObserver) {
+      background.resizeObserver.disconnect();
+      background.resizeObserver = null;
+    }
+  };
+}
+
+function initChatBackground() {
+  const type = normalizeBackgroundType(URL_PARAMS.get('bg'));
+  if (!type) return;
+  let src = null;
+  if (type === 'image' || type === 'video') {
+    src = resolveBackgroundSrc(URL_PARAMS.get('bgSrc'));
+    if (!src) {
+      console.warn('IRCraft: fundo dinâmico ignorado (bgSrc ausente ou não permitido).');
+      return;
+    }
+  }
+  background.type = type;
+  background.src = src;
+  background.opacity = parseOpacity(URL_PARAMS.get('bgOpacity'), 0.65);
+  background.chatOpacity = parseOpacity(URL_PARAMS.get('chatOpacity'), 0.55);
+  const root = document.documentElement;
+  root.classList.add('has-bg');
+  root.dataset.bg = type;
+  root.style.setProperty('--bg-layer-opacity', String(background.opacity));
+  root.style.setProperty('--chat-veil-alpha', String(background.chatOpacity));
+  const backdrop = dom.chatBackdrop;
+  if (!backdrop) return;
+  backdrop.hidden = false;
+  backdrop.replaceChildren();
+  if (type === 'image') {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = src;
+    img.addEventListener('error', () => backdrop.classList.add('failed'), { once: true });
+    backdrop.appendChild(img);
+    background.mediaEl = img;
+    return;
+  }
+  if (type === 'video') {
+    const video = document.createElement('video');
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.setAttribute('muted', '');
+    video.setAttribute('loop', '');
+    video.setAttribute('autoplay', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    video.src = src;
+    video.addEventListener('error', () => backdrop.classList.add('failed'), { once: true });
+    backdrop.appendChild(video);
+    background.mediaEl = video;
+    const play = video.play();
+    if (play && typeof play.catch === 'function') play.catch(() => {});
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  backdrop.appendChild(canvas);
+  background.canvasEl = canvas;
+  startBackgroundScene(type, canvas);
 }
 
 // -----------------------------------------------------------------------------
@@ -592,7 +917,7 @@ function handleConnection(info) {
       setDrawer(null);
       showConnectScreen();
       if (info.intentional) {
-        const reason = info.reason && info.reason !== 'Saindo do IRCraft' && info.reason !== 'IRCraft v2.0'
+        const reason = info.reason && info.reason !== 'Saindo do IRCraft' && info.reason !== 'IRCraft v2.1' && info.reason !== 'IRCraft v2.0'
           ? ` (${info.reason})`
           : '';
         showConnectBanner('info', `Você se desconectou do servidor${reason}.`);
@@ -605,6 +930,7 @@ function handleConnection(info) {
     state.connectBusy = false;
     setConnectBusy(false);
     dom.btnDisconnect.disabled = false;
+    postBridgeState();
     return;
   }
 
@@ -631,6 +957,7 @@ function handleConnection(info) {
       }, 80);
     }
   }
+  postBridgeState();
 }
 
 function updateConnectionUI() {
@@ -652,6 +979,8 @@ function updateConnectionUI() {
   dom.ownNick.textContent = c.nick || c.desiredNick || '—';
   dom.btnNick.disabled = status !== 'connected';
   dom.btnDisconnect.disabled = status === 'disconnected';
+  if (dom.embedBtnNick) dom.embedBtnNick.disabled = status !== 'connected';
+  if (dom.embedBtnDisconnect) dom.embedBtnDisconnect.disabled = status === 'disconnected';
 }
 
 function handleNick(payload) {
@@ -661,6 +990,7 @@ function handleNick(payload) {
   updateConnectionUI();
   if (state.activeBufferId === 'status') renderMembers();
   showToast('success', `Agora você é ${payload.newNick}.`);
+  postBridgeState();
 }
 
 function handleToast(payload) {
@@ -688,6 +1018,305 @@ function showToast(level, text) {
   dom.toasts.appendChild(toast);
   while (dom.toasts.children.length > 4) dom.toasts.firstElementChild.remove();
   setTimeout(remove, kind === 'error' ? 6000 : 4200);
+}
+
+// -----------------------------------------------------------------------------
+// Ponte postMessage (somente no modo embutido)
+// -----------------------------------------------------------------------------
+
+function bridgeState() {
+  const c = state.connection || {};
+  const buffer = activeBuffer();
+  return {
+    connected: c.status === 'connected',
+    status: c.status || 'disconnected',
+    nick: c.nick || c.desiredNick || null,
+    network: c.network || null,
+    host: c.host || null,
+    port: c.port ?? null,
+    tls: Boolean(c.tls),
+    theme: currentTheme,
+    embedded: EMBED_MODE,
+    background: background.type ? {
+      type: background.type,
+      opacity: background.opacity,
+      chatOpacity: background.chatOpacity,
+    } : null,
+    activeBuffer: buffer ? {
+      id: buffer.id,
+      name: bufferDisplayName(buffer),
+      type: buffer.type,
+      joined: Boolean(buffer.joined),
+    } : null,
+  };
+}
+
+function bridgeReadyPayload() {
+  return {
+    source: 'ircraft',
+    type: 'ircraft:ready',
+    protocol: BRIDGE_PROTOCOL,
+    version: APP_VERSION,
+    embedded: true,
+    theme: currentTheme,
+    capabilities: ['open-channel', 'connect-server', 'disconnect'],
+    state: bridgeState(),
+  };
+}
+
+function postToHost(payload) {
+  if (!EMBED_MODE || !bridgeReady || window.parent === window) return;
+  try {
+    window.parent.postMessage(payload, PARENT_ORIGIN);
+  } catch {
+    // janela hospedeira indisponível
+  }
+}
+
+function postBridgeState() {
+  if (!EMBED_MODE || !bridgeReady) return;
+  postToHost({
+    source: 'ircraft',
+    type: 'ircraft:state',
+    protocol: BRIDGE_PROTOCOL,
+    state: bridgeState(),
+  });
+}
+
+function emitBridgeMessage(payload) {
+  if (!EMBED_MODE || !bridgeReady || !payload || !payload.bufferId || !payload.message) return;
+  const buffer = state.buffers.get(payload.bufferId);
+  const m = payload.message;
+  postToHost({
+    source: 'ircraft',
+    type: 'ircraft:message',
+    protocol: BRIDGE_PROTOCOL,
+    bufferId: payload.bufferId,
+    buffer: buffer ? {
+      id: buffer.id,
+      name: bufferDisplayName(buffer),
+      type: buffer.type,
+      joined: Boolean(buffer.joined),
+    } : null,
+    message: {
+      id: m.id ?? null,
+      nick: m.nick ?? null,
+      text: String(m.text ?? ''),
+      kind: m.kind || 'chat',
+      self: Boolean(m.self),
+      ts: m.ts || null,
+      target: m.target ?? null,
+    },
+    state: bridgeState(),
+  });
+}
+
+function respondBridgeAck(id, action, bridgeStateValue = bridgeState()) {
+  postToHost({
+    source: 'ircraft',
+    type: 'ircraft:ack',
+    protocol: BRIDGE_PROTOCOL,
+    id,
+    action,
+    ok: true,
+    state: bridgeStateValue,
+  });
+}
+
+function respondBridgeError(id, action, code, message) {
+  postToHost({
+    source: 'ircraft',
+    type: 'ircraft:error',
+    protocol: BRIDGE_PROTOCOL,
+    id,
+    action,
+    ok: false,
+    error: { code, message },
+    state: bridgeState(),
+  });
+}
+
+function validateChannelName(raw) {
+  let channel = String(raw ?? '').trim();
+  if (!channel) return { ok: false, code: 'invalid-channel', message: 'Informe o canal em "channel". Exemplo: "#ircraft".' };
+  if (!/^[#&+!]/.test(channel)) channel = `#${channel}`;
+  if (!/^[#&+!][^\s,]{1,49}$/.test(channel)) {
+    return { ok: false, code: 'invalid-channel', message: 'Nome de canal inválido. Use #, &, + ou ! seguido de 1 a 49 caracteres sem espaço ou vírgula.' };
+  }
+  return { ok: true, channel };
+}
+
+async function bridgeOpenChannel(data) {
+  if ((state.connection?.status || 'disconnected') !== 'connected') {
+    return { ok: false, code: 'not-connected', message: 'O IRCraft não está conectado a um servidor.' };
+  }
+  const parsed = validateChannelName(data.channel);
+  if (!parsed.ok) return parsed;
+  const channel = parsed.channel;
+  let key = '';
+  if (data.key !== undefined && data.key !== null) {
+    key = String(data.key).trim();
+    if (/[\s,]/.test(key) || key.length > 64) {
+      return { ok: false, code: 'invalid-key', message: 'Chave de canal inválida (sem espaços ou vírgulas; máximo 64 caracteres).' };
+    }
+  }
+  const existing = [...state.buffers.values()].find(
+    (b) => b.type === 'channel' && String(b.name).toLowerCase() === channel.toLowerCase(),
+  );
+  if (existing && existing.joined) {
+    setActiveBuffer(existing.id);
+    postBridgeState();
+    return { ok: true, state: bridgeState() };
+  }
+  const sent = await sendInput(key ? `/join ${channel} ${key}` : `/join ${channel}`);
+  if (!sent) {
+    return { ok: false, code: 'send-failed', message: 'Não foi possível enviar o comando de entrada no canal.' };
+  }
+  postBridgeState();
+  return { ok: true, state: bridgeState() };
+}
+
+function syncConnectFormFromBridge(params) {
+  if (BROWSER_MODE && params.wsUrl !== undefined && dom.connectWs) dom.connectWs.value = params.wsUrl;
+  if (!BROWSER_MODE) {
+    if (params.host !== undefined && dom.connectHost) dom.connectHost.value = params.host;
+    if (params.port !== undefined && dom.connectPort) dom.connectPort.value = String(params.port);
+    if (params.tls !== undefined && dom.connectTls) dom.connectTls.checked = Boolean(params.tls);
+  }
+  if (params.nick !== undefined && dom.connectNick) dom.connectNick.value = params.nick;
+  if (params.channel !== undefined && dom.connectChannel) dom.connectChannel.value = params.channel;
+  if (params.username !== undefined && dom.connectUsername) dom.connectUsername.value = params.username;
+  if (params.realname !== undefined && dom.connectRealname) dom.connectRealname.value = params.realname;
+  syncPresetActive();
+}
+
+async function bridgeConnectServer(data) {
+  if ((state.connection?.status || 'disconnected') !== 'disconnected') {
+    return { ok: false, code: 'already-connected', message: 'Já existe uma conexão ativa. Desconecte antes de conectar a outro servidor.' };
+  }
+  const nick = String(data.nick ?? dom.connectNick?.value ?? '').trim();
+  if (!nick) return { ok: false, code: 'invalid-nick', message: 'Informe um apelido em "nick".' };
+  if (nick.length > 30 || /\s/.test(nick) || /[,*?!@:#&]/.test(nick)) {
+    return { ok: false, code: 'invalid-nick', message: 'Apelido inválido: use letras, números, _ ou - sem espaços (máximo 30).' };
+  }
+  let channel = '';
+  if (data.channel !== undefined && data.channel !== null && String(data.channel).trim() !== '') {
+    const parsed = validateChannelName(data.channel);
+    if (!parsed.ok) return parsed;
+    channel = parsed.channel;
+  }
+  const username = String(data.username ?? '').replace(/[\r\n]/g, ' ').trim().slice(0, 60);
+  const realname = String(data.realname ?? '').replace(/[\r\n]/g, ' ').trim().slice(0, 120);
+  if (BROWSER_MODE) {
+    const wsUrl = String(data.wsUrl ?? '').trim();
+    if (!wsUrl) return { ok: false, code: 'invalid-ws-url', message: 'Informe a URL WebSocket em "wsUrl". Exemplo: wss://testnet.ergo.chat/webirc' };
+    let parsed;
+    try {
+      parsed = new URL(wsUrl);
+    } catch {
+      return { ok: false, code: 'invalid-ws-url', message: 'URL WebSocket inválida. Exemplo: wss://testnet.ergo.chat/webirc' };
+    }
+    if (parsed.protocol !== 'wss:' && parsed.protocol !== 'ws:') {
+      return { ok: false, code: 'invalid-ws-url', message: 'A URL WebSocket deve começar com wss:// ou ws://.' };
+    }
+    if (!parsed.hostname) return { ok: false, code: 'invalid-ws-url', message: 'A URL WebSocket não tem servidor.' };
+    if (parsed.protocol === 'ws:' && window.location.protocol === 'https:') {
+      return { ok: false, code: 'invalid-ws-url', message: 'Este site usa HTTPS: use uma URL wss:// para conectar.' };
+    }
+    syncConnectFormFromBridge({ wsUrl, nick, channel, username, realname });
+    hideConnectBanner();
+    state.connectBusy = true;
+    setConnectBusy(true);
+    try {
+      browserClient.connect({ wsUrl, nick, channel, username, realname });
+    } catch (error) {
+      state.connectBusy = false;
+      setConnectBusy(false);
+      return { ok: false, code: 'connect-failed', message: error?.message || 'Não foi possível iniciar a conexão.' };
+    }
+    return { ok: true, state: bridgeState() };
+  }
+  const host = String(data.host ?? '').trim();
+  const port = Number(data.port ?? 6697);
+  const tls = data.tls !== false;
+  if (!host) return { ok: false, code: 'invalid-host', message: 'Informe o servidor em "host".' };
+  if (/\s/.test(host)) return { ok: false, code: 'invalid-host', message: 'O endereço do servidor não pode conter espaços.' };
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    return { ok: false, code: 'invalid-port', message: 'Porta inválida. Use um número entre 1 e 65535.' };
+  }
+  syncConnectFormFromBridge({ host, port, tls, nick, channel, username, realname });
+  hideConnectBanner();
+  state.connectBusy = true;
+  setConnectBusy(true);
+  try {
+    const response = await fetch('/api/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ host, port, tls, nick, channel, username, realname }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) {
+      state.connectBusy = false;
+      setConnectBusy(false);
+      return { ok: false, code: 'connect-failed', message: result.error || 'Não foi possível iniciar a conexão.' };
+    }
+    return { ok: true, state: bridgeState() };
+  } catch {
+    state.connectBusy = false;
+    setConnectBusy(false);
+    return { ok: false, code: 'connect-failed', message: 'Não foi possível falar com o aplicativo local.' };
+  }
+}
+
+async function handleBridgeMessage(event) {
+  if (!EMBED_MODE) return;
+  if (event.origin !== PARENT_ORIGIN) return;
+  if (event.source !== window.parent || window.parent === window) return;
+  const data = event.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+  if (data.source !== 'host') return;
+  const type = typeof data.type === 'string' ? data.type : '';
+  if (!type.startsWith('ircraft:')) return;
+  const id = (typeof data.id === 'string' || typeof data.id === 'number') ? data.id : null;
+  if (data.protocol !== undefined && data.protocol !== BRIDGE_PROTOCOL) {
+    respondBridgeError(id, type, 'unsupported-protocol', 'Protocolo não suportado; use protocol: 1.');
+    return;
+  }
+  if (type === 'ircraft:host-hello') {
+    postToHost(bridgeReadyPayload());
+    return;
+  }
+  if (type === 'ircraft:open-channel') {
+    const result = await bridgeOpenChannel(data);
+    if (result.ok) respondBridgeAck(id, type, result.state);
+    else respondBridgeError(id, type, result.code, result.message);
+    return;
+  }
+  if (type === 'ircraft:connect-server') {
+    const result = await bridgeConnectServer(data);
+    if (result.ok) respondBridgeAck(id, type, result.state);
+    else respondBridgeError(id, type, result.code, result.message);
+    return;
+  }
+  if (type === 'ircraft:disconnect') {
+    if ((state.connection?.status || 'disconnected') === 'disconnected') {
+      respondBridgeError(id, type, 'not-connected', 'O IRCraft já está desconectado.');
+      return;
+    }
+    await handleDisconnect();
+    respondBridgeAck(id, type);
+    return;
+  }
+  respondBridgeError(id, type, 'unknown-command', `Comando desconhecido: ${type}`);
+}
+
+function initBridge() {
+  if (!EMBED_MODE) return;
+  window.addEventListener('message', (event) => {
+    handleBridgeMessage(event).catch((error) => console.error('Ponte postMessage:', error));
+  });
+  bridgeReady = true;
+  requestAnimationFrame(() => postToHost(bridgeReadyPayload()));
 }
 
 function showConnectScreen() {
@@ -819,6 +1448,7 @@ function setActiveBuffer(id, options = {}) {
     dom.messages.scrollTop = dom.messages.scrollHeight;
     updateJumpButton();
   }
+  postBridgeState();
 }
 
 function renderBufferList() {
@@ -1318,6 +1948,7 @@ function handleMessage(payload) {
     renderBufferList();
     updateUnreadTitle();
   }
+  emitBridgeMessage(payload);
 }
 
 // -----------------------------------------------------------------------------
@@ -1333,14 +1964,15 @@ function autoResizeComposer() {
 
 async function sendInput(text) {
   const value = String(text ?? '').trim();
-  if (!value) return;
+  if (!value) return false;
   if (BROWSER_MODE) {
     try {
-      await browserClient.executeInput(state.activeBufferId || 'status', value);
+      const result = await browserClient.executeInput(state.activeBufferId || 'status', value);
+      return result !== false;
     } catch (error) {
       showToast('error', error?.message || 'Não foi possível enviar. Verifique a conexão.');
+      return false;
     }
-    return;
   }
   try {
     const response = await fetch('/api/input', {
@@ -1351,9 +1983,12 @@ async function sendInput(text) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) {
       showToast('error', data.error || 'Não foi possível enviar. Verifique a conexão.');
+      return false;
     }
+    return true;
   } catch {
     showToast('error', 'Não foi possível falar com o aplicativo local.');
+    return false;
   }
 }
 
@@ -1993,7 +2628,8 @@ function cacheDom() {
     'btn-help', 'btn-members-toggle', 'buffer-icon', 'buffer-title', 'buffer-subtitle', 'buffer-topic', 'btn-part',
     'btn-close-query', 'messages', 'btn-jump-bottom', 'jump-label', 'composer', 'btn-commands', 'composer-input',
     'btn-send', 'composer-target', 'command-palette', 'members-panel', 'members-content', 'modal-root',
-    'modal-title', 'modal-subtitle', 'modal-body', 'toasts',
+    'modal-title', 'modal-subtitle', 'modal-body', 'toasts', 'embed-controls', 'embed-btn-nick',
+    'embed-btn-disconnect', 'embed-btn-sidebar', 'chat-backdrop',
   ];
   const map = {
     'connect-screen': 'connectScreen', 'connect-form': 'connectForm', 'connect-error': 'connectError',
@@ -2017,6 +2653,9 @@ function cacheDom() {
     'composer-target': 'composerTarget', 'command-palette': 'commandPalette', 'members-panel': 'membersPanel',
     'members-content': 'membersContent', 'modal-root': 'modalRoot', 'modal-title': 'modalTitle',
     'modal-subtitle': 'modalSubtitle', 'modal-body': 'modalBody', 'toasts': 'toasts',
+    'embed-controls': 'embedControls', 'embed-btn-nick': 'embedBtnNick',
+    'embed-btn-disconnect': 'embedBtnDisconnect', 'embed-btn-sidebar': 'embedBtnSidebar',
+    'chat-backdrop': 'chatBackdrop',
   };
   for (const id of ids) dom[map[id]] = $(id);
 }
@@ -2039,10 +2678,14 @@ async function initBrowserTransport() {
 
 async function init() {
   cacheDom();
+  initTheme();
+  applyEmbedMode();
+  initChatBackground();
   loadSettingsIntoForm();
   bindConnectForm();
   bindModalEvents();
   bindWorkspaceEvents();
+  bindEmbedControls();
   showConnectScreen();
   updateConnectionUI();
   if (BROWSER_MODE) {
@@ -2052,11 +2695,13 @@ async function init() {
       console.error('Falha ao carregar o núcleo IRC no navegador:', error);
       showConnectBanner('error', 'Não foi possível carregar o núcleo IRC deste site.');
     }
+    initBridge();
     return;
   }
   fetchCommands();
   connectEventSource();
   setTimeout(fallbackInitialState, 2500);
+  initBridge();
 }
 
 init();

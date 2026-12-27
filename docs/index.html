@@ -51,7 +51,16 @@
           <img class="brand-mark" src="./assets/logo.svg" alt="" width="38" height="38">
           <span class="brand-word">IRCraft</span>
         </div>
-        <span class="version-badge">v2.0 <span class="version-dot">·</span> núcleo + site</span>
+        <div class="top-actions">
+          <label class="theme-picker" title="Tema da interface">
+            <span class="theme-picker-label">Tema</span>
+            <select class="theme-select" aria-label="Tema da interface">
+              <option value="default">IRCraft</option>
+              <option value="devtopia">DevTopia</option>
+            </select>
+          </label>
+          <span class="version-badge">v2.1 <span class="version-dot">·</span> tema + embed</span>
+        </div>
       </header>
 
       <div class="connect-grid">
@@ -163,7 +172,7 @@
       </div>
 
       <footer class="connect-footer">
-        <span>IRCraft v2.0 · núcleo + site</span>
+        <span>IRCraft v2.1 · núcleo + site</span>
         <span>Local ou navegador · sem conta, sem nuvem</span>
       </footer>
     </section>
@@ -187,6 +196,13 @@
           </div>
         </div>
         <div class="topbar-right">
+          <label class="theme-picker theme-picker-compact" title="Tema da interface">
+            <span class="sr-only">Tema da interface</span>
+            <select class="theme-select" aria-label="Tema da interface">
+              <option value="default">IRCraft</option>
+              <option value="devtopia">DevTopia</option>
+            </select>
+          </label>
           <button id="btn-nick" class="nick-chip" type="button" title="Trocar apelido">
             <span class="nick-at">@</span>
             <span id="own-nick">—</span>
@@ -218,6 +234,26 @@
             </div>
           </div>
 
+          <div id="embed-controls" class="embed-controls" hidden>
+            <label class="theme-picker theme-picker-embed" title="Tema da interface">
+              <span class="theme-picker-label">Tema</span>
+              <select class="theme-select" aria-label="Tema da interface">
+                <option value="default">IRCraft</option>
+                <option value="devtopia">DevTopia</option>
+              </select>
+            </label>
+            <div class="embed-actions">
+              <button id="embed-btn-nick" class="btn btn-ghost btn-sm" type="button">
+                <svg class="icon"><use href="#i-edit"/></svg>
+                <span>Apelido</span>
+              </button>
+              <button id="embed-btn-disconnect" class="btn btn-ghost-danger btn-sm" type="button">
+                <svg class="icon"><use href="#i-logout"/></svg>
+                <span>Desconectar</span>
+              </button>
+            </div>
+          </div>
+
           <div class="sidebar-section-head">
             <span>Conversas</span>
             <button id="btn-list-channels" class="mini-btn" type="button" title="Listar canais do servidor">
@@ -244,7 +280,11 @@
         </aside>
 
         <main class="chat-pane">
+          <div id="chat-backdrop" class="chat-backdrop" aria-hidden="true" hidden></div>
           <header class="chat-header">
+            <button id="embed-btn-sidebar" class="icon-btn embed-only" type="button" aria-label="Abrir conversas">
+              <svg class="icon"><use href="#i-menu"/></svg>
+            </button>
             <button id="btn-members-toggle" class="icon-btn mobile-only" type="button" aria-label="Mostrar detalhes e membros">
               <svg class="icon"><use href="#i-users"/></svg>
             </button>

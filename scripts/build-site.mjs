@@ -14,6 +14,9 @@ const OUT = path.join(ROOT, 'docs');
 const COPY = [
   ['public/styles.css', 'styles.css'],
   ['public/assets/logo.svg', 'assets/logo.svg'],
+  ['public/assets/logo-devtp.svg', 'assets/logo-devtp.svg'],
+  ['public/assets/bg-demo.png', 'assets/bg-demo.png'],
+  ['public/assets/bg-demo.webm', 'assets/bg-demo.webm'],
   ['public/js/app.js', 'js/app.js'],
   ['src/core/version.js', 'src/core/version.js'],
   ['src/core/eventBus.js', 'src/core/eventBus.js'],

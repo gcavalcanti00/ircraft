@@ -3171,3 +3171,727 @@ kbd {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ============================================================================
+   IRCraft v2.1 — camadas de interface: tema, fundo do chat e modo embutido
+   Nada aqui altera o núcleo IRC; são só variáveis e regras visuais.
+   ============================================================================ */
+:root {
+  --chat-surface-rgb: 11, 16, 23;
+  --chat-veil-alpha: 0.55;
+  --bg-layer-opacity: 0.65;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.theme-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.theme-picker-label {
+  color: var(--text-faint);
+  font-size: 0.64rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.theme-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 30px;
+  max-width: 132px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+.theme-select:hover {
+  border-color: var(--copper);
+}
+.theme-select:focus-visible {
+  outline: 2px solid var(--copper-strong);
+  outline-offset: 2px;
+}
+.theme-picker-compact .theme-select {
+  height: 32px;
+  max-width: 112px;
+}
+.embed-controls {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.theme-picker-embed {
+  justify-content: space-between;
+}
+.theme-picker-embed .theme-select {
+  flex: 1 1 auto;
+  max-width: none;
+}
+.embed-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.embed-actions .btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 9px;
+  font-size: 0.78rem;
+}
+.embed-only {
+  display: none !important;
+}
+html[data-embed="1"] .embed-only {
+  display: inline-flex !important;
+}
+
+/* ---------- Fundo dinâmico do chat (imagem, vídeo ou cena em canvas) ---------- */
+.chat-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--bg-layer-opacity, 0.65);
+  background: #07121d;
+}
+.chat-backdrop > img,
+.chat-backdrop > video,
+.chat-backdrop > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chat-backdrop.failed {
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(199, 147, 255, 0.22), transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(114, 238, 229, 0.16), transparent 55%),
+    linear-gradient(160deg, #091522, #050b12);
+}
+.chat-pane > :not(.chat-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+html.has-bg .chat-pane {
+  background: #0b1017;
+}
+html.has-bg .messages {
+  background: rgba(var(--chat-surface-rgb, 11, 16, 23), var(--chat-veil-alpha, 0.55));
+}
+html.has-bg .chat-header {
+  background: rgba(var(--chat-surface-rgb, 11, 16, 23), calc(var(--chat-veil-alpha, 0.55) * 0.92));
+}
+html.has-bg .composer {
+  background: rgba(var(--chat-surface-rgb, 11, 16, 23), calc(var(--chat-veil-alpha, 0.55) * 0.92));
+}
+html.has-bg .composer-box {
+  background: rgba(var(--chat-surface-rgb, 11, 16, 23), calc(var(--chat-veil-alpha, 0.55) * 0.85));
+}
+html.has-bg .msg-line,
+html.has-bg .msg-nick,
+html.has-bg .event-row,
+html.has-bg .chat-header,
+html.has-bg .buffer-topic,
+html.has-bg .composer-foot {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.72);
+}
+html.has-bg .msg-line {
+  color: #f4f8ff;
+}
+html.has-bg .event-row {
+  color: #dbe6f5;
+}
+
+/* ---------- Tema DevTopia (paleta real extraída de gcavalcanti00/devtopia-prototype) ---------- */
+:root[data-theme="devtopia"] {
+  color-scheme: dark;
+  --ink: #edf4ff;
+  --muted: #a9bad0;
+  --edge: #354b62;
+  --panel: #101e2d;
+  --violet: #c793ff;
+  --aqua: #72eee5;
+  --shadow: #02070dcc;
+  --bg: #07121d;
+  --bg-elevated: #0b1826;
+  --panel-2: #0d1b2a;
+  --panel-3: #162b3f;
+  --border: #354b62;
+  --border-strong: #48627b;
+  --text: #edf4ff;
+  --text-soft: #c3d2e5;
+  --text-muted: #a9bad0;
+  --text-faint: #7b8fa7;
+  --copper: #c793ff;
+  --copper-strong: #d9b3ff;
+  --copper-deep: #8d63c9;
+  --copper-soft: rgba(199, 147, 255, 0.14);
+  --green: #72eee5;
+  --green-soft: rgba(114, 238, 229, 0.12);
+  --red: #ff7a93;
+  --red-soft: rgba(255, 122, 147, 0.12);
+  --amber: #f6c35b;
+  --blue: #72c7ff;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-lg: 0 25px 80px #000b;
+  --shadow-md: 0 12px 34px #0007;
+  --chat-surface-rgb: 9, 19, 31;
+}
+:root[data-theme="devtopia"] body {
+  background:
+    radial-gradient(ellipse at 45% -10%, #173752 0, transparent 48%),
+    linear-gradient(160deg, #091522, #050b12 80%);
+  color: var(--ink);
+}
+:root[data-theme="devtopia"] ::selection {
+  background: rgba(199, 147, 255, 0.34);
+  color: #fff;
+}
+:root[data-theme="devtopia"] .connect-screen {
+  background: transparent;
+}
+:root[data-theme="devtopia"] .connect-grid-bg {
+  background-image:
+    linear-gradient(rgba(114, 238, 229, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(114, 238, 229, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+:root[data-theme="devtopia"] .connect-glow-a {
+  background: rgba(199, 147, 255, 0.22);
+}
+:root[data-theme="devtopia"] .connect-glow-b {
+  background: rgba(114, 238, 229, 0.15);
+}
+:root[data-theme="devtopia"] .brand-mark {
+  border-radius: 10px;
+  box-shadow: 0 9px 25px #0005;
+}
+:root[data-theme="devtopia"] .brand-word {
+  color: #edf4ff;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="devtopia"] .version-badge {
+  border-color: #815aa0;
+  background: #281c38;
+  color: #e8d5ff;
+  font-family: var(--font-sans);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.64rem;
+}
+:root[data-theme="devtopia"] .version-dot {
+  color: #72eee5;
+}
+:root[data-theme="devtopia"] .theme-select {
+  border-color: #815aa0;
+  background: #281c38;
+  color: #e8d5ff;
+}
+:root[data-theme="devtopia"] .theme-select:hover {
+  border-color: #c793ff;
+}
+:root[data-theme="devtopia"] .eyebrow {
+  border-color: #815aa0;
+  background: #281c38;
+  color: #e8d5ff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-theme="devtopia"] .eyebrow-dot {
+  background: #c793ff;
+  box-shadow: 0 0 0 4px rgba(199, 147, 255, 0.16);
+}
+:root[data-theme="devtopia"] .hero h1 {
+  color: #edf4ff;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+:root[data-theme="devtopia"] .hero h1 .accent {
+  background: linear-gradient(100deg, #e8d5ff 0%, #c793ff 46%, #72eee5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="devtopia"] .hero-copy {
+  color: #b9cbe0;
+}
+:root[data-theme="devtopia"] .feature-icon {
+  border-color: #467d7b;
+  background: linear-gradient(145deg, #183c42ef, #111b2bef);
+  color: #72eee5;
+}
+:root[data-theme="devtopia"] .feature-list strong {
+  color: #edf4ff;
+  font-weight: 750;
+}
+:root[data-theme="devtopia"] .feature-list div span {
+  color: #a9bad0;
+}
+:root[data-theme="devtopia"] .hero-foot {
+  border-top-color: #354b62;
+}
+:root[data-theme="devtopia"] .hero-networks span {
+  border-color: #354b62;
+  background: rgba(16, 30, 45, 0.72);
+  color: #a9bad0;
+}
+:root[data-theme="devtopia"] .connect-card {
+  border: 1px solid #354b62;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #0f2233, #09131f 70%);
+  box-shadow: 0 20px 55px #0007;
+}
+:root[data-theme="devtopia"] .connect-card::before {
+  background: linear-gradient(140deg, rgba(199, 147, 255, 0.5), transparent 34%, transparent 68%, rgba(114, 238, 229, 0.34));
+}
+:root[data-theme="devtopia"] .card-head h2 {
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="devtopia"] .card-head p {
+  color: #a9bad0;
+}
+:root[data-theme="devtopia"] .preset-chip {
+  border-color: #354b62;
+  background: rgba(16, 30, 45, 0.72);
+  color: #a9bad0;
+}
+:root[data-theme="devtopia"] .preset-chip:hover {
+  border-color: #815aa0;
+  background: #281c38;
+  color: #efe2ff;
+}
+:root[data-theme="devtopia"] .preset-chip.active {
+  border-color: #a98bd0;
+  background: #2c2140;
+  color: #efe2ff;
+}
+:root[data-theme="devtopia"] .field-label,
+:root[data-theme="devtopia"] .form-field > span {
+  color: #c3d2e5;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+:root[data-theme="devtopia"] .field input,
+:root[data-theme="devtopia"] .form-field input,
+:root[data-theme="devtopia"] .member-search input,
+:root[data-theme="devtopia"] .join-form {
+  border-color: #354b62;
+  background: #07121d;
+  color: #edf4ff;
+}
+:root[data-theme="devtopia"] .field input:hover,
+:root[data-theme="devtopia"] .form-field input:hover {
+  border-color: #48627b;
+}
+:root[data-theme="devtopia"] .field input:focus,
+:root[data-theme="devtopia"] .form-field input:focus,
+:root[data-theme="devtopia"] .member-search input:focus,
+:root[data-theme="devtopia"] .join-form:focus-within {
+  border-color: #c793ff;
+  box-shadow: 0 0 0 3px rgba(199, 147, 255, 0.16);
+  background: #09131f;
+}
+:root[data-theme="devtopia"] .switch-row {
+  border-color: #354b62;
+  background: rgba(16, 30, 45, 0.55);
+}
+:root[data-theme="devtopia"] .switch-row:hover {
+  border-color: #815aa0;
+}
+:root[data-theme="devtopia"] .switch-row input:checked + .switch {
+  background: linear-gradient(120deg, #483565, #214047);
+  border-color: #bda0dd;
+}
+:root[data-theme="devtopia"] .switch-row input:checked + .switch::after {
+  background: #f4edff;
+}
+:root[data-theme="devtopia"] .btn-primary,
+:root[data-theme="devtopia"] .send-btn {
+  border: 1px solid #bda0dd;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #483565, #214047);
+  color: #f4edff;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 9px 25px #0005, inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+:root[data-theme="devtopia"] .btn-connect {
+  font-size: 0.82rem;
+}
+:root[data-theme="devtopia"] .btn-ghost {
+  border-color: #354b62;
+  background: rgba(16, 30, 45, 0.7);
+  color: #c3d2e5;
+}
+:root[data-theme="devtopia"] .btn-ghost:hover {
+  border-color: #815aa0;
+  background: #281c38;
+  color: #efe2ff;
+}
+:root[data-theme="devtopia"] .btn-ghost-danger {
+  border-color: rgba(255, 122, 147, 0.3);
+  background: rgba(255, 122, 147, 0.08);
+  color: #ffc0cb;
+}
+:root[data-theme="devtopia"] .form-banner.info {
+  border-color: #467d7b;
+  background: #102c36;
+  color: #c7fff5;
+}
+:root[data-theme="devtopia"] .form-note,
+:root[data-theme="devtopia"] .connect-footer {
+  color: #7b8fa7;
+}
+:root[data-theme="devtopia"] .workspace {
+  background: transparent;
+}
+:root[data-theme="devtopia"] .topbar {
+  height: 56px;
+  margin: 8px 10px 0;
+  border: 1px solid #32475b;
+  border-radius: 13px;
+  background: #0d1b2aeb;
+  box-shadow: 0 9px 25px #0005;
+}
+:root[data-theme="devtopia"] .server-pill {
+  border-color: #354b62;
+  background: rgba(16, 30, 45, 0.7);
+}
+:root[data-theme="devtopia"] .nick-chip {
+  border-color: #a98bd0;
+  background: #2c2140;
+  color: #efe2ff;
+}
+:root[data-theme="devtopia"] .nick-chip:hover {
+  border-color: #d7c2ff;
+  background: #3a2954;
+}
+:root[data-theme="devtopia"] .nick-chip .nick-at {
+  color: #c793ff;
+}
+:root[data-theme="devtopia"] .workspace-body {
+  margin: 10px;
+  border: 1px solid #31475c;
+  border-radius: 18px;
+  background: #09131f;
+  box-shadow: 0 20px 55px #0007;
+  overflow: hidden;
+}
+:root[data-theme="devtopia"] .sidebar {
+  border-right: 1px solid #31475c;
+  background: #0b1826;
+}
+:root[data-theme="devtopia"] .server-card {
+  border-color: #815aa0;
+  background: linear-gradient(145deg, #30234d, #111b2b);
+}
+:root[data-theme="devtopia"] .server-avatar {
+  border: 1px solid #6b7990;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #1a5367, #24183e);
+  color: #c9a1ff;
+  box-shadow: inset 0 0 12px #8ff9ff22;
+}
+:root[data-theme="devtopia"] .server-card-info strong {
+  color: #f3eaff;
+}
+:root[data-theme="devtopia"] .server-card-status {
+  border-top-color: rgba(215, 194, 255, 0.2);
+}
+:root[data-theme="devtopia"] .tls-badge {
+  border-color: #84b9be;
+  background: #102c36;
+  color: #c7fff5;
+}
+:root[data-theme="devtopia"] .tls-badge.plain {
+  border-color: #a98bd0;
+  background: #2c2140;
+  color: #efe2ff;
+}
+:root[data-theme="devtopia"] .sidebar-section-head,
+:root[data-theme="devtopia"] .panel-label,
+:root[data-theme="devtopia"] .members-head h2 {
+  color: #a9bad0;
+  font-weight: 850;
+  letter-spacing: 0.09em;
+}
+:root[data-theme="devtopia"] .mini-btn:hover,
+:root[data-theme="devtopia"] .link-btn:hover {
+  color: #72eee5;
+}
+:root[data-theme="devtopia"] .buffer-item {
+  border: 1px solid transparent;
+  color: #a9bad0;
+}
+:root[data-theme="devtopia"] .buffer-item:hover {
+  background: rgba(199, 147, 255, 0.08);
+  color: #edf4ff;
+}
+:root[data-theme="devtopia"] .buffer-item.active {
+  border-color: #815aa0;
+  background: linear-gradient(90deg, #30234d, #111b2b);
+  color: #f3eaff;
+}
+:root[data-theme="devtopia"] .buffer-item.active::before {
+  background: #c793ff;
+}
+:root[data-theme="devtopia"] .buffer-item.active .buf-icon {
+  color: #c793ff;
+}
+:root[data-theme="devtopia"] .join-submit {
+  background: #281c38;
+  color: #e8d5ff;
+}
+:root[data-theme="devtopia"] .join-hash {
+  color: #c793ff;
+}
+:root[data-theme="devtopia"] .chat-pane {
+  background: #09131f;
+}
+:root[data-theme="devtopia"] .chat-header {
+  border-bottom: 1px solid #31475c;
+  background: rgba(13, 27, 42, 0.86);
+}
+:root[data-theme="devtopia"] .buffer-icon {
+  border-color: #815aa0;
+  background: #281c38;
+  color: #e8d5ff;
+}
+:root[data-theme="devtopia"] .buffer-subtitle,
+:root[data-theme="devtopia"] .buffer-topic .topic-label {
+  color: #7b8fa7;
+}
+:root[data-theme="devtopia"] .msg-group:hover {
+  background: rgba(114, 238, 229, 0.045);
+}
+:root[data-theme="devtopia"] .msg-group.self {
+  background: rgba(199, 147, 255, 0.07);
+}
+:root[data-theme="devtopia"] .msg-group.self:hover {
+  background: rgba(199, 147, 255, 0.1);
+}
+:root[data-theme="devtopia"] .msg-group.mention {
+  background: rgba(114, 238, 229, 0.1);
+  box-shadow: inset 2px 0 0 #72eee5;
+}
+:root[data-theme="devtopia"] .msg-self-tag {
+  background: #281c38;
+  color: #e8d5ff;
+}
+:root[data-theme="devtopia"] .msg-line {
+  color: #e7effb;
+}
+:root[data-theme="devtopia"] .msg-line a {
+  color: #72eee5;
+  text-decoration-color: rgba(114, 238, 229, 0.35);
+}
+:root[data-theme="devtopia"] .msg-line a:hover {
+  color: #c7fff5;
+}
+:root[data-theme="devtopia"] .event-row {
+  color: #a9bad0;
+}
+:root[data-theme="devtopia"] .composer-box {
+  border-color: #354b62;
+  background: rgba(13, 27, 42, 0.9);
+  box-shadow: 0 9px 25px #0005;
+}
+:root[data-theme="devtopia"] .composer-box:focus-within {
+  border-color: #c793ff;
+  box-shadow: 0 0 0 3px rgba(199, 147, 255, 0.14), 0 9px 25px #0005;
+}
+:root[data-theme="devtopia"] .composer-tool {
+  border-color: #354b62;
+  background: #07121d;
+  color: #a9bad0;
+}
+:root[data-theme="devtopia"] .composer-tool:hover {
+  border-color: #815aa0;
+  background: #281c38;
+  color: #e8d5ff;
+}
+:root[data-theme="devtopia"] .jump-bottom {
+  border-color: #a98bd0;
+  background: #281c38;
+  color: #efe2ff;
+}
+:root[data-theme="devtopia"] .members-panel {
+  border-left: 1px solid #31475c;
+  background: #0b1826;
+}
+:root[data-theme="devtopia"] .panel-card {
+  border-color: #354b62;
+  background: rgba(16, 30, 45, 0.72);
+}
+:root[data-theme="devtopia"] .topic-text {
+  color: #c3d2e5;
+}
+:root[data-theme="devtopia"] .member-item:hover {
+  background: rgba(199, 147, 255, 0.1);
+}
+:root[data-theme="devtopia"] .members-count {
+  background: #281c38;
+  color: #e8d5ff;
+}
+:root[data-theme="devtopia"] .modal-backdrop {
+  background: rgba(2, 7, 13, 0.72);
+}
+:root[data-theme="devtopia"] .modal {
+  border: 1px solid #354b62;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #0f2233, #09131f 72%);
+  box-shadow: 0 25px 80px #000b;
+}
+:root[data-theme="devtopia"] .toast {
+  border-color: #354b62;
+  background: #101e2d;
+}
+:root[data-theme="devtopia"] .embed-controls {
+  border-color: #354b62;
+  background: rgba(16, 30, 45, 0.72);
+}
+
+/* ---------- Modo embutido: sem cabeçalho e sem margens ---------- */
+html[data-embed="1"],
+html[data-embed="1"] body {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 100%;
+  overflow: hidden;
+}
+html[data-embed="1"] #app {
+  height: 100%;
+}
+html[data-embed="1"] .connect-screen {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+html[data-embed="1"] .connect-top,
+html[data-embed="1"] .connect-footer,
+html[data-embed="1"] .hero,
+html[data-embed="1"] .topbar {
+  display: none !important;
+}
+html[data-embed="1"] .connect-grid {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+html[data-embed="1"] .connect-card-wrap {
+  height: 100%;
+  width: 100%;
+  max-width: none;
+  justify-self: stretch;
+  animation: none;
+}
+html[data-embed="1"] .connect-card {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 24px clamp(20px, 9vw, 140px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  align-content: center;
+}
+html[data-embed="1"] .connect-card::before {
+  display: none;
+}
+html[data-embed="1"] .workspace {
+  height: 100%;
+  margin: 0;
+}
+html[data-embed="1"] .workspace-body {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-embed="1"] .sidebar,
+html[data-embed="1"] .members-panel,
+html[data-embed="1"] .chat-pane {
+  border-radius: 0 !important;
+}
+html[data-embed="1"] .sidebar {
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+}
+html[data-embed="1"] .members-panel {
+  border-top: 0;
+  border-bottom: 0;
+  border-right: 0;
+}
+html[data-embed="1"] .chat-pane {
+  border: 0;
+}
+html[data-embed="1"] .chat-header {
+  min-height: 56px;
+  padding: 8px 12px;
+}
+html[data-embed="1"] .theme-picker-compact {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  :root[data-theme="devtopia"] .workspace-body {
+    margin: 6px;
+    border-radius: 12px;
+  }
+  :root[data-theme="devtopia"] .topbar {
+    margin: 6px 6px 0;
+  }
+}
+@media (max-width: 760px) {
+  :root[data-theme="devtopia"] .topbar {
+    height: auto;
+    min-height: 48px;
+    padding: 7px 9px;
+    flex-wrap: wrap;
+  }
+  :root[data-theme="devtopia"] .workspace-body {
+    margin: 6px;
+    border-radius: 12px;
+  }
+  .theme-picker-label {
+    display: none;
+  }
+}

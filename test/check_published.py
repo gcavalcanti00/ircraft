@@ -123,6 +123,11 @@ def main():
                 assert not bad, f"assets com erro HTTP: {bad}"
                 assert not failures, f"requisições falharam: {failures}"
                 log(f"OK {len(loaded)} recursos do site carregados com HTTP 200, sem 404 nem falha de rede")
+                extra_assets = ["assets/logo-devtp.svg", "assets/bg-demo.png", "assets/bg-demo.webm"]
+                for suffix in extra_assets:
+                    resp_asset = page.request.get(urljoin(SITE_URL, suffix))
+                    assert resp_asset.status == 200, f"asset v2.1 {suffix} respondeu {resp_asset.status}"
+                log("OK assets v2.1 (logo DevTopia, imagem e vídeo de fundo) respondem HTTP 200")
                 page.screenshot(path=str(RESULTS / "published-home.png"))
                 log("OK captura published-home.png")
 

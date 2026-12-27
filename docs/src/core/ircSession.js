@@ -422,7 +422,7 @@ export class IrcSession {
     }
   }
 
-  disconnect(reason = 'IRCraft v2.0') {
+  disconnect(reason = 'IRCraft v2.1') {
     if (this.status === 'disconnected') return false;
     this._disconnectRequested = true;
     this._disconnectReason = reason;

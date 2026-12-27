@@ -1,0 +1,55 @@
+[15:30:32] == Verificando embed/tema/fundo/ponte contra http://127.0.0.1:8123/ ==
+[15:30:34] OK handshake: host recebeu aircraft:ready
+[15:30:34] OK pronto: versão 2.1.0 e tema devtopia
+[15:30:34] OK pronto: capacidades anunciadas
+[15:30:34] OK pronto: estado inicial desconectado
+[15:30:34] OK pronto: fundo stars e opacidades no estado
+[15:30:34] OK embed: html data-theme=devtopia e data-embed=1
+[15:30:34] OK embed: sem margens no body
+[15:30:34] OK embed: topbar, hero, connect-top e connect-footer ocultos
+[15:30:34] OK embed: tela de conexão preenche o iframe (sem margens)
+[15:30:34] OK embed: backdrop stars ativo com canvas e opacidade 0.8
+[15:30:34] OK captura embed-host-connect.png
+[15:30:34] OK captura embed-embed-connect.png
+[15:30:38] OK connect-server: conectado ao Ergo Testnet
+[15:30:38] OK open-channel: canal ativo e joined
+[15:30:38] OK embed: workspace ocupa o iframe e sem margens
+[15:30:38] OK embed: controles de embed visíveis na sidebar
+[15:30:38] OK fundo: véu das mensagens com alpha 0.35 e camada 0.8
+[15:30:39] OK fundo stars: cena animada em canvas muda entre quadros
+[15:30:44] OK evento aircraft:message recebido do segundo cliente
+[15:30:44] OK evento aircraft:message traz estado atual
+[15:30:45] OK hospedeiro registra a mensagem no log
+[15:30:45] OK captura embed-host-message.png
+[15:30:45] OK captura embed-stars.png
+[15:30:45] OK ponte rejeita protocolo diferente de 1 e canal inválido com aircraft:error
+[15:30:46] OK disconnect: host desconecta e iframe volta à tela de conexão
+[15:30:47] OK imagem: ready anuncia background image
+[15:30:50] OK imagem: bgSrc relativo carregou assets/bg-demo.png 1280x720
+[15:30:50] OK imagem: backdrop sem falha, opacidade 0.8 e véu 0.4
+[15:30:50] OK captura embed-host-image.png
+[15:30:50] OK captura embed-image.png
+[15:30:51] OK vídeo: ready anuncia background video
+[15:30:54] OK vídeo: mudo, loop, autoplay e playsinline
+[15:30:54] OK vídeo: carregou assets/bg-demo.webm
+[15:30:56] OK vídeo: reproduzindo e currentTime avança
+[15:30:56] OK vídeo: backdrop sem falha, opacidade 0.7 e véu 0.45
+[15:30:56] OK captura embed-host-video.png
+[15:30:56] OK captura embed-video.png
+[15:30:57] OK ondas: ready anuncia background waves
+[15:31:01] OK ondas: cena animada em canvas muda entre quadros
+[15:31:02] OK ondas: opacidade 0.75 e véu 0.3
+[15:31:02] OK captura embed-host-waves.png
+[15:31:03] OK captura embed-waves.png
+[15:31:04] OK modo normal sem parâmetros: tema padrão e interface completa
+[15:31:04] OK captura embed-normal-default.png
+[15:31:05] OK modo normal ?theme=devtopia: tema aplicado e sem embed
+[15:31:05] OK captura embed-normal-devtp.png
+[15:31:05] OK seletor de tema troca para default e remove theme da URL
+[15:31:05] OK seletor de tema troca para devtopia e grava theme na URL
+[15:31:06] OK fundo inseguro ignorado: data
+[15:31:06] OK fundo inseguro ignorado: //example.com/fundo.png
+[15:31:07] OK fundo inseguro ignorado: javascript
+[15:31:09] OK segurança: com parentOrigin diferente o iframe não envia ready/eventos ao hospedeiro
+[15:31:09] OK nenhum erro de console ou de página nos cenários
+[15:31:09] RESULTADO: EMBED/TEMA/FUNDO/PONTE VERIFICADOS (39 checagens, 12 capturas)

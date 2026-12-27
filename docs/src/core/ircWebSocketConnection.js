@@ -336,12 +336,12 @@ export class IrcWebSocketConnection {
     return true;
   }
 
-  disconnect(reason = 'IRCraft v2.0', { graceMs = 1000 } = {}) {
+  disconnect(reason = 'IRCraft v2.1', { graceMs = 1000 } = {}) {
     const ws = this.socket;
     if (!ws) return;
     this._closing = true;
     if (this.isOpen) {
-      const clean = String(reason ?? '').replace(/[\r\n]+/g, ' ').trim() || 'IRCraft v2.0';
+      const clean = String(reason ?? '').replace(/[\r\n]+/g, ' ').trim() || 'IRCraft v2.1';
       this._writeLine(formatIrcLine({ command: 'QUIT', params: [clean] }));
       try { ws.close(1000); } catch { /* ignora */ }
       clearTimeout(this._quitTimer);
