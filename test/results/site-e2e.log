@@ -1,0 +1,27 @@
+[08:24:18] OK build do site: Site gerado em /workspace/ircraft/docs: 15 arquivos, 230.9 KB
+[08:24:18] Servidor IRC local pronto em 127.0.0.1:43765 (EcoBot ativo)
+[08:24:18] Proxy WebSocket local pronto em ws://127.0.0.1:56053/
+[08:24:18] Site estático (docs/) servido em http://127.0.0.1:47275/
+[08:24:19] == Fluxo desktop no site estático + WebSocket local ==
+[08:24:20] OK tela de conexão do site carregou com campo WebSocket e preset Ergo Testnet; captura site-connect.png
+[08:24:21] OK conectado via ws:// local; canal #site aberto com site_alice e EcoBot
+[08:24:21] OK mensagem de canal enviada e resposta do EcoBot (pong) recebida
+[08:24:21] OK /topic aplicado e exibido no cabeçalho
+[08:24:21] OK /me (ação) enviado e exibido
+[08:24:21] OK mensagem privada para EcoBot e resposta na query
+[08:24:22] OK troca de apelido no site: site_alice -> site_alice2
+[08:24:22] OK modal de canais listou #site; captura site-channels.png
+[08:24:23] OK captura site-connected.png
+[08:24:23] OK desconexão no site voltou à tela de conexão
+[08:24:23] == Fluxo mobile no site estático (390x844) ==
+[08:24:24] OK site mobile conectou por WebSocket local e recebeu pong; captura site-mobile-connected.png
+[08:24:24] OK desconexão no fluxo mobile do site
+[08:24:24] == Fluxo real no Ergo Testnet público (wss://testnet.ergo.chat/webirc) ==
+[08:24:35] OK dois clientes no Ergo Testnet: irAbc9927 e irBbc9927 no canal #ircraft-bc9927; membros visíveis
+[08:24:35] OK mensagem de canal de Alice recebida por Bob e ecoada para Alice
+[08:24:36] OK tópico do canal propagado para os dois clientes
+[08:24:38] OK mensagens privadas nos dois sentidos (Alice -> Bob -> Alice)
+[08:24:39] OK troca de apelido pública: irAbc9927 -> irAbc99272, refletida em Bob
+[08:24:39] OK captura site-public-ergo.png
+[08:24:40] OK desconexão dos dois clientes públicos
+[08:24:40] RESULTADO: SITE E2E PASSOU

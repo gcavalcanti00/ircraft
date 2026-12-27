@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="IRCraft">
+  <defs>
+    <linearGradient id="ircraft-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17212e"/>
+      <stop offset="1" stop-color="#0e141c"/>
+    </linearGradient>
+    <linearGradient id="ircraft-copper" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8663c"/>
+      <stop offset="1" stop-color="#ffb36b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#ircraft-bg)"/>
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="16" fill="none" stroke="#ff9a5a" stroke-opacity=".42" stroke-width="1.5"/>
+  <circle cx="20" cy="44" r="4.6" fill="#ffd0a1"/>
+  <path d="M20 32.5a11.5 11.5 0 0 1 11.5 11.5" fill="none" stroke="url(#ircraft-copper)" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M20 22.5a21.5 21.5 0 0 1 21.5 21.5" fill="none" stroke="#f3efe7" stroke-width="4.4" stroke-linecap="round" opacity=".93"/>
+  <path d="M20 13.5a30.5 30.5 0 0 1 30.5 30.5" fill="none" stroke="#f3efe7" stroke-width="3.4" stroke-linecap="round" opacity=".28"/>
+</svg>

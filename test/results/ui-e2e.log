@@ -1,0 +1,18 @@
+[08:24:44] Servidor IRC local pronto em 127.0.0.1:46597 (EcoBot ativo)
+[08:24:45] IRCraft HTTP pronto em http://127.0.0.1:40503 (health ok, versão 2.0.0)
+[08:24:45] == Fluxo desktop local (texto puro, EcoBot) ==
+[08:24:47] OK tela de conexão carregada; captura ui-connect.png
+[08:24:47] OK conectado ao servidor local; canal #ui aberto com ui_alice e EcoBot na lista de membros
+[08:24:48] OK mensagem enviada ao canal e resposta do EcoBot (pong) recebida
+[08:24:48] OK /topic aplicado e exibido no cabeçalho e no painel do canal
+[08:24:48] OK /me (ação) enviado e exibido
+[08:24:48] OK captura ui-connected.png
+[08:24:48] OK modal de canais listou #ui; captura ui-channels.png
+[08:24:49] OK troca de apelido pela interface: ui_alice -> ui_alice2
+[08:24:49] OK mensagem privada para EcoBot e resposta recebida na query
+[08:24:49] OK desconexão pela interface retornou à tela de conexão
+[08:24:49] == Fluxo mobile local (390x844) ==
+[08:24:51] OK fluxo mobile conectado com mensagens; captura ui-mobile-connected.png
+[08:24:52] OK gaveta lateral mobile aberta; captura ui-mobile-sidebar.png
+[08:24:52] OK desconexão no fluxo mobile
+[08:24:52] RESULTADO: UI E2E PASSOU

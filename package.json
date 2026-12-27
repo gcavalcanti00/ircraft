@@ -1,0 +1,21 @@
+{
+  "name": "ircraft",
+  "version": "2.0.0",
+  "description": "IRCraft — cliente IRC real com interface web, núcleo separado e preparado para scripts estilo mIRC.",
+  "type": "module",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/unit.test.js test/integration.test.js",
+    "test:e2e": "node test/e2e-libera.js",
+    "test:ui": "python3 test/ui_e2e.py",
+    "build:site": "node scripts/build-site.mjs",
+    "test:site": "python3 test/site_e2e.py",
+    "test:published": "python3 test/check_published.py"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
