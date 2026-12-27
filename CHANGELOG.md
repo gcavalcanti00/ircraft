@@ -37,8 +37,9 @@ O IRCraft ganha camadas de interface para ser embutido como subjanela do DevTopi
 ### Verificado ao vivo
 
 - `npm run test:embed -- --site http://127.0.0.1:8123/` (build local): 39 checagens e 12 capturas, sem erros de console/página — tema, embed sem margens, fundo stars animado, imagem 1280×720, vídeo WebM tocando (mudo, loop, `currentTime` avançando), ondas em canvas, opacidades refletidas no véu, ponte com segundo cliente real, rejeições de segurança e modo normal intacto. Log `test/results/embed-check.log`, relatório `test/results/embed-report.json`.
-- `npm run test:embed` contra a URL publicada e `npm run test:published` — ver `test/results/embed-check.log`, `test/results/published-check.log` e capturas `test/results/embed-*.png` / `published-*.png`.
-- Testes existentes (`npm test`, `test:e2e`, `test:ui`, `test:site`) executados novamente para confirmar que o núcleo e o modo normal não quebraram.
+- `npm run test:embed` contra https://gcavalcanti00.github.io/ircraft/: **passou** (39 checagens, 12 capturas, sem erros de console/página), incluindo o vídeo WebM em loop e o recebimento de `ircraft:message` vindo de um segundo cliente real.
+- `npm run test:published`: **passou** contra a URL publicada — página, 14 recursos e os assets `logo-devtp.svg`, `bg-demo.png` e `bg-demo.webm` com HTTP 200; dois clientes reais no Ergo Testnet (canal, tópico, privadas, nick, desconexão).
+- Testes existentes executados novamente sem regressão: `npm test` (15/15), `npm run test:e2e` (Libera TLS), `npm run test:ui -- --no-libera` e `npm run test:site` (local + Ergo Testnet).
 
 ### Decisões e suposições da v2.1
 
