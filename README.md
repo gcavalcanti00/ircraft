@@ -608,6 +608,7 @@ To publish to another repository or domain, run the build and point GitHub Pages
 ├── scripts/
 │   └── build-site.mjs        # builds docs/ (static site)
 ├── docs/                     # site published on GitHub Pages (generated, versioned)
+├── mods/                     # planned mods in the mIRC sense (design docs and sketches)
 ├── src/
 │   ├── core/                 # IRC engine: protocol, TCP/TLS and WebSocket transports, session, events, commands
 │   ├── browser/              # BrowserIrcClient (site facade)

@@ -179,3 +179,7 @@ First executable version of IRCraft: a real IRC application with its own engine,
 ### Planned mod — consent gate (not built yet)
 
 The first IRCraft mod in the mIRC sense: a channel bot agent that only talks to people the owner knows, after that person asks for permission, the bot asks the owner, and the owner authorizes the agent to talk to that person. Until then the bot stays silent to that person. Design: `mods/consent-gate.md`, with sketch `mods/consent-gate-sketch.png`. It builds on `ScriptHost` aliases, incoming/outgoing hooks, and events; running it needs a small mod registry/loader in the core (or in `server.js`/`browserClient.js`).
+
+### Planned mod — Profile Head (not built yet)
+
+A dynamic chat background mode: a slowly rotating 3D head drawn as colored ASCII art on a canvas, recolored from the public profile photo of the person speaking (or the last sender). The photo does not come from IRC; it comes from the owner's manually curated local contacts directory across platforms (for example the owner's own Telegram profile picture, the cyborg avatar, Joshua's Bonfires Telegram group photo, and Peter's public X avatar), sampled into a palette and cached locally, with a neutral grey wireframe fallback when no photo exists. Design: `mods/profile-head.md`, with sketch `mods/profile-head-sketch.png`.

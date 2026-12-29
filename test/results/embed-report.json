@@ -1,6 +1,6 @@
 {
-  "run": "099e1e",
-  "site": "http://127.0.0.1:8123/",
+  "run": "6e5e0a",
+  "site": "https://gcavalcanti00.github.io/ircraft/",
   "checks": [
     "handshake: host recebeu aircraft:ready",
     "pronto: versão 2.1.0 e tema devtopia",

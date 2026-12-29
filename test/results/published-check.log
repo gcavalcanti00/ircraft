@@ -1,16 +1,16 @@
-[15:37:44] == Verificando site publicado: https://gcavalcanti00.github.io/ircraft/ ==
-[15:37:45] OK página pública respondeu HTTP 200: https://gcavalcanti00.github.io/ircraft/
-[15:37:45] OK título 'IRCraft — cliente IRC'; tela de conexão do site com campo wss e preset Ergo Testnet
-[15:37:45] OK 14 recursos do site carregados com HTTP 200, sem 404 nem falha de rede
-[15:37:46] OK assets v2.1 (logo DevTopia, imagem e vídeo de fundo) respondem HTTP 200
-[15:37:46] OK captura published-home.png
-[15:37:54] OK dois clientes conectados pelo site publicado via wss:// no Ergo Testnet (irP984e31, irQ984e31, #ircraft-pub-984e31)
-[15:37:54] OK mensagem de canal entregue entre os dois navegadores
-[15:37:55] OK tópico propagado aos dois clientes
-[15:37:56] OK mensagens privadas nos dois sentidos
-[15:37:57] OK troca de nick irP984e31 -> irP984e312 refletida no outro cliente
-[15:37:57] OK captura published-connected.png
-[15:37:58] OK captura published-ergo.png
-[15:37:58] OK desconexão dos dois clientes
-[15:37:58] OK nenhum erro de console ou de página
-[15:37:59] RESULTADO: SITE PUBLICADO VERIFICADO
+[15:58:41] == Verificando site publicado: https://gcavalcanti00.github.io/ircraft/ ==
+[15:58:43] OK página pública respondeu HTTP 200: https://gcavalcanti00.github.io/ircraft/
+[15:58:43] OK título 'IRCraft — IRC client'; tela de conexão do site com campo wss e preset Ergo Testnet
+[15:58:43] OK 14 recursos do site carregados com HTTP 200, sem 404 nem falha de rede
+[15:58:44] OK assets v2.1 (logo DevTopia, imagem e vídeo de fundo) respondem HTTP 200
+[15:58:44] OK captura published-home.png
+[15:58:52] OK dois clientes conectados pelo site publicado via wss:// no Ergo Testnet (irP2ec48c, irQ2ec48c, #ircraft-pub-2ec48c)
+[15:58:52] OK mensagem de canal entregue entre os dois navegadores
+[15:58:53] OK tópico propagado aos dois clientes
+[15:58:54] OK mensagens privadas nos dois sentidos
+[15:58:55] OK troca de nick irP2ec48c -> irP2ec48c2 refletida no outro cliente
+[15:58:56] OK captura published-connected.png
+[15:58:56] OK captura published-ergo.png
+[15:58:57] OK desconexão dos dois clientes
+[15:58:57] OK nenhum erro de console ou de página
+[15:58:57] RESULTADO: SITE PUBLICADO VERIFICADO
