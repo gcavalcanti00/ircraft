@@ -143,7 +143,7 @@ test('IRC local: registro, canais, mensagens, tópico, membros, privado, nick, l
   assert.equal(alice.snapshot().channelList.complete, true);
 
   // WHOIS.
-  const whoisNotice = waitEvent(alice, 'message', (p) => p.bufferId === 'status' && /bob_novo/.test(p.message.text) && /IRCraft local test server|endereço|host/i.test(p.message.text));
+  const whoisNotice = waitEvent(alice, 'message', (p) => p.bufferId === 'status' && /bob_novo/.test(p.message.text) && /IRCraft local test server|address|host/i.test(p.message.text));
   await alice.executeInput('status', '/whois bob_novo');
   const whoisMsg = await whoisNotice;
   assert.match(whoisMsg.message.text, /bob_novo/);
@@ -269,7 +269,7 @@ test('HTTP + SSE: health, state, commands, conectar, enviar entrada e receber ev
   });
   assert.equal(inputRes.status, 200);
   await waitFor(() => sseEvents.some((e) => e.event === 'message' && e.data.bufferId === '#http' && e.data.message.kind === 'chat' && /olá via http/.test(e.data.message.text)), 6000);
-  await waitFor(() => sseEvents.some((e) => e.event === 'message' && e.data.bufferId === '#http' && e.data.message.kind === 'chat' && /recebi: olá via http/.test(e.data.message.text)), 6000);
+  await waitFor(() => sseEvents.some((e) => e.event === 'message' && e.data.bufferId === '#http' && e.data.message.kind === 'chat' && /received: olá via http/.test(e.data.message.text)), 6000);
 
   const disconnectRes = await fetch(`${base}/api/disconnect`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: 'teste encerrado' }),

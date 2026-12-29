@@ -1,18 +1,18 @@
-[15:35:11] Servidor IRC local pronto em 127.0.0.1:48357 (EcoBot ativo)
-[15:35:11] IRCraft HTTP pronto em http://127.0.0.1:35875 (health ok, versão 2.1.0)
-[15:35:12] == Fluxo desktop local (texto puro, EcoBot) ==
-[15:35:13] OK tela de conexão carregada; captura ui-connect.png
-[15:35:13] OK conectado ao servidor local; canal #ui aberto com ui_alice e EcoBot na lista de membros
-[15:35:14] OK mensagem enviada ao canal e resposta do EcoBot (pong) recebida
-[15:35:14] OK /topic aplicado e exibido no cabeçalho e no painel do canal
-[15:35:14] OK /me (ação) enviado e exibido
-[15:35:14] OK captura ui-connected.png
-[15:35:14] OK modal de canais listou #ui; captura ui-channels.png
-[15:35:15] OK troca de apelido pela interface: ui_alice -> ui_alice2
-[15:35:15] OK mensagem privada para EcoBot e resposta recebida na query
-[15:35:15] OK desconexão pela interface retornou à tela de conexão
-[15:35:15] == Fluxo mobile local (390x844) ==
-[15:35:17] OK fluxo mobile conectado com mensagens; captura ui-mobile-connected.png
-[15:35:18] OK gaveta lateral mobile aberta; captura ui-mobile-sidebar.png
-[15:35:18] OK desconexão no fluxo mobile
-[15:35:18] RESULTADO: UI E2E PASSOU
+[15:55:37] Servidor IRC local pronto em 127.0.0.1:54841 (EcoBot ativo)
+[15:55:37] IRCraft HTTP pronto em http://127.0.0.1:54853 (health ok, versão 2.1.0)
+[15:55:38] == Fluxo desktop local (texto puro, EcoBot) ==
+[15:55:39] OK tela de conexão carregada; captura ui-connect.png
+[15:55:40] OK conectado ao servidor local; canal #ui aberto com ui_alice e EcoBot na lista de membros
+[15:55:40] OK mensagem enviada ao canal e resposta do EcoBot (pong) recebida
+[15:55:40] OK /topic aplicado e exibido no cabeçalho e no painel do canal
+[15:55:40] OK /me (ação) enviado e exibido
+[15:55:40] OK captura ui-connected.png
+[15:55:40] OK modal de canais listou #ui; captura ui-channels.png
+[15:55:41] OK troca de apelido pela interface: ui_alice -> ui_alice2
+[15:55:41] OK mensagem privada para EcoBot e resposta recebida na query
+[15:55:41] OK desconexão pela interface retornou à tela de conexão
+[15:55:41] == Fluxo mobile local (390x844) ==
+[15:55:43] OK fluxo mobile conectado com mensagens; captura ui-mobile-connected.png
+[15:55:43] OK gaveta lateral mobile aberta; captura ui-mobile-sidebar.png
+[15:55:44] OK desconexão no fluxo mobile
+[15:55:44] RESULTADO: UI E2E PASSOU

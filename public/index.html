@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0f15">
-  <meta name="description" content="IRCraft — cliente IRC real com interface web, canais, mensagens privadas e base para scripts estilo mIRC.">
-  <title>IRCraft — cliente IRC</title>
+  <meta name="description" content="IRCraft — a real IRC client with a web interface, channels, private messages, and a foundation for mIRC-style scripts.">
+  <title>IRCraft — IRC client</title>
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -40,7 +40,7 @@
   </svg>
 
   <div id="app">
-    <!-- ============================== TELA DE CONEXÃO ============================== -->
+    <!-- ============================== CONNECT SCREEN ============================== -->
     <section id="connect-screen" class="connect-screen" aria-labelledby="hero-title">
       <div class="connect-glow connect-glow-a" aria-hidden="true"></div>
       <div class="connect-glow connect-glow-b" aria-hidden="true"></div>
@@ -52,40 +52,40 @@
           <span class="brand-word">IRCraft</span>
         </div>
         <div class="top-actions">
-          <label class="theme-picker" title="Tema da interface">
-            <span class="theme-picker-label">Tema</span>
-            <select class="theme-select" aria-label="Tema da interface">
+          <label class="theme-picker" title="Interface theme">
+            <span class="theme-picker-label">Theme</span>
+            <select class="theme-select" aria-label="Interface theme">
               <option value="default">IRCraft</option>
               <option value="devtopia">DevTopia</option>
             </select>
           </label>
-          <span class="version-badge">v2.1 <span class="version-dot">·</span> tema + embed</span>
+          <span class="version-badge">v2.1 <span class="version-dot">·</span> theme + embed</span>
         </div>
       </header>
 
       <div class="connect-grid">
         <div class="hero">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> Cliente IRC real · WebSocket e TLS</p>
-          <h1 id="hero-title">Converse em IRC.<br><span class="accent">Forje o seu cliente.</span></h1>
-          <p class="hero-copy">O IRCraft conecta você a redes IRC de verdade — canais, mensagens privadas, tópicos e membros ao vivo — com um núcleo separado, feito para receber scripts e mods no estilo mIRC. No site, o núcleo roda direto no navegador via WebSocket; no app local, via TCP/TLS.</p>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Real IRC client · WebSocket and TLS</p>
+          <h1 id="hero-title">Chat on IRC.<br><span class="accent">Forge your own client.</span></h1>
+          <p class="hero-copy">IRCraft connects you to real IRC networks — channels, private messages, topics, and live member lists — with a separate core built to host mIRC-style scripts and mods. On the site, the core runs right in your browser over WebSocket; in the local app, over TCP/TLS.</p>
           <ul class="feature-list">
             <li>
               <span class="feature-icon"><svg class="icon"><use href="#i-wifi"/></svg></span>
-              <div><strong>Conexão direta</strong><span>WebSocket (wss) no navegador ou TCP/TLS no app local, sem intermediários.</span></div>
+              <div><strong>Direct connection</strong><span>WebSocket (wss) in the browser or TCP/TLS in the local app, with no middlemen.</span></div>
             </li>
             <li>
               <span class="feature-icon"><svg class="icon"><use href="#i-message"/></svg></span>
-              <div><strong>Canais e conversas privadas</strong><span>Mensagens em tempo real, tópicos, lista de membros e lista de canais do servidor.</span></div>
+              <div><strong>Channels and private chats</strong><span>Real-time messages, topics, member lists, and server channel lists.</span></div>
             </li>
             <li>
               <span class="feature-icon"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-              <div><strong>Pronto para scripts</strong><span>Motor IRC, eventos e interface separados — com ganchos para aliases, gatilhos e aparência.</span></div>
+              <div><strong>Ready for scripts</strong><span>Separate IRC engine, events, and interface — with hooks for aliases, triggers, and appearance.</span></div>
             </li>
           </ul>
           <div class="hero-foot">
-            <span class="hero-foot-label">Redes para experimentar</span>
+            <span class="hero-foot-label">Networks to try</span>
             <div class="hero-networks">
-              <span>Ergo Testnet</span><span>URL wss personalizada</span>
+              <span>Ergo Testnet</span><span>Custom wss URL</span>
             </div>
           </div>
         </div>
@@ -93,8 +93,8 @@
         <div class="connect-card-wrap">
           <form id="connect-form" class="connect-card" novalidate autocomplete="off">
             <div class="card-head">
-              <h2>Entrar em uma rede</h2>
-              <p>Escolha uma rede conhecida ou informe o servidor que quiser.</p>
+              <h2>Join a network</h2>
+              <p>Choose a known network or enter any server you like.</p>
             </div>
 
             <div id="connect-error" class="form-banner error" role="alert" hidden>
@@ -102,86 +102,86 @@
               <span id="connect-error-text"></span>
             </div>
 
-            <div id="preset-row-local" class="preset-row" role="group" aria-label="Redes populares">
+            <div id="preset-row-local" class="preset-row" role="group" aria-label="Popular networks">
               <button type="button" class="preset-chip" data-host="irc.libera.chat" data-port="6697" data-tls="true">Libera.Chat</button>
               <button type="button" class="preset-chip" data-host="irc.oftc.net" data-port="6697" data-tls="true">OFTC</button>
               <button type="button" class="preset-chip" data-host="irc.rizon.net" data-port="6697" data-tls="true">Rizon</button>
-              <button type="button" class="preset-chip preset-local" data-host="127.0.0.1" data-port="6667" data-tls="false">Servidor local</button>
+              <button type="button" class="preset-chip preset-local" data-host="127.0.0.1" data-port="6667" data-tls="false">Local server</button>
             </div>
 
-            <div id="preset-row-browser" class="preset-row" role="group" aria-label="Redes com WebSocket" hidden>
+            <div id="preset-row-browser" class="preset-row" role="group" aria-label="WebSocket networks" hidden>
               <button type="button" class="preset-chip" data-ws="wss://testnet.ergo.chat/webirc">Ergo Testnet</button>
             </div>
 
             <label id="connect-ws-field" class="field" for="connect-ws" hidden>
-              <span class="field-label">URL WebSocket</span>
+              <span class="field-label">WebSocket URL</span>
               <input id="connect-ws" name="wsUrl" type="url" placeholder="wss://testnet.ergo.chat/webirc" spellcheck="false" autocapitalize="off" autocomplete="off">
             </label>
 
             <div id="connect-host-row" class="field-row">
               <label class="field grow" for="connect-host">
-                <span class="field-label">Servidor</span>
+                <span class="field-label">Server</span>
                 <input id="connect-host" name="host" type="text" placeholder="irc.libera.chat" spellcheck="false" autocapitalize="off" required>
               </label>
               <label class="field port-field" for="connect-port">
-                <span class="field-label">Porta</span>
+                <span class="field-label">Port</span>
                 <input id="connect-port" name="port" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="6697" required>
               </label>
             </div>
 
             <label id="connect-tls-row" class="switch-row" for="connect-tls">
               <span class="switch-copy">
-                <strong><svg class="icon icon-inline"><use href="#i-shield"/></svg> Conexão segura (TLS)</strong>
-                <small>Desative só para servidores em texto puro, como um servidor local de testes.</small>
+                <strong><svg class="icon icon-inline"><use href="#i-shield"/></svg> Secure connection (TLS)</strong>
+                <small>Turn off only for plain-text servers, such as a local test server.</small>
               </span>
               <input id="connect-tls" name="tls" type="checkbox" checked>
               <span class="switch" aria-hidden="true"></span>
             </label>
 
             <label class="field" for="connect-nick">
-              <span class="field-label">Apelido (nick)</span>
-              <input id="connect-nick" name="nick" type="text" placeholder="seu_nick" spellcheck="false" autocapitalize="off" maxlength="30" required>
+              <span class="field-label">Nickname (nick)</span>
+              <input id="connect-nick" name="nick" type="text" placeholder="your_nick" spellcheck="false" autocapitalize="off" maxlength="30" required>
             </label>
 
             <label class="field" for="connect-channel">
-              <span class="field-label">Canal inicial <em>opcional</em></span>
+              <span class="field-label">Initial channel <em>optional</em></span>
               <input id="connect-channel" name="channel" type="text" placeholder="#ircraft" spellcheck="false" autocapitalize="off">
             </label>
 
             <details class="advanced">
-              <summary>Opções avançadas</summary>
+              <summary>Advanced options</summary>
               <div class="advanced-grid">
                 <label class="field" for="connect-username">
-                  <span class="field-label">Usuário</span>
-                  <input id="connect-username" name="username" type="text" placeholder="igual ao apelido" spellcheck="false" autocapitalize="off">
+                  <span class="field-label">Username</span>
+                  <input id="connect-username" name="username" type="text" placeholder="same as nickname" spellcheck="false" autocapitalize="off">
                 </label>
                 <label class="field" for="connect-realname">
-                  <span class="field-label">Nome real</span>
-                  <input id="connect-realname" name="realname" type="text" placeholder="igual ao apelido" autocomplete="name">
+                  <span class="field-label">Real name</span>
+                  <input id="connect-realname" name="realname" type="text" placeholder="same as nickname" autocomplete="name">
                 </label>
               </div>
             </details>
 
             <button type="submit" id="connect-submit" class="btn btn-primary btn-connect">
-              <span class="btn-connect-label">Conectar</span>
+              <span class="btn-connect-label">Connect</span>
               <svg class="icon"><use href="#i-arrow-right"/></svg>
             </button>
-            <p class="form-note">Sem cadastro no IRCraft. O apelido é registrado direto no servidor escolhido. No site, a conexão sai do seu próprio navegador via WebSocket.</p>
+            <p class="form-note">No IRCraft account needed. The nickname is registered directly with the chosen server. On the site, the connection comes from your own browser over WebSocket.</p>
           </form>
         </div>
       </div>
 
       <footer class="connect-footer">
-        <span>IRCraft v2.1 · núcleo + site</span>
-        <span>Local ou navegador · sem conta, sem nuvem</span>
+        <span>IRCraft v2.1 · core + site</span>
+        <span>Local or browser · no account, no cloud</span>
       </footer>
     </section>
 
     <!-- ============================== WORKSPACE ============================== -->
-    <section id="workspace" class="workspace" hidden aria-label="Cliente IRC">
+    <section id="workspace" class="workspace" hidden aria-label="IRC client">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="btn-sidebar-toggle" class="icon-btn mobile-only" type="button" aria-label="Abrir conversas">
+          <button id="btn-sidebar-toggle" class="icon-btn mobile-only" type="button" aria-label="Open chats">
             <svg class="icon"><use href="#i-menu"/></svg>
           </button>
           <div class="brand brand-small">
@@ -190,27 +190,27 @@
           </div>
           <div class="server-pill" id="server-pill">
             <span class="status-dot" id="conn-dot"></span>
-            <span class="server-pill-name" id="server-label">Servidor</span>
+            <span class="server-pill-name" id="server-label">Server</span>
             <span class="pill-sep"></span>
-            <span class="server-pill-status" id="conn-status-label">Conectando…</span>
+            <span class="server-pill-status" id="conn-status-label">Connecting…</span>
           </div>
         </div>
         <div class="topbar-right">
-          <label class="theme-picker theme-picker-compact" title="Tema da interface">
-            <span class="sr-only">Tema da interface</span>
-            <select class="theme-select" aria-label="Tema da interface">
+          <label class="theme-picker theme-picker-compact" title="Interface theme">
+            <span class="sr-only">Interface theme</span>
+            <select class="theme-select" aria-label="Interface theme">
               <option value="default">IRCraft</option>
               <option value="devtopia">DevTopia</option>
             </select>
           </label>
-          <button id="btn-nick" class="nick-chip" type="button" title="Trocar apelido">
+          <button id="btn-nick" class="nick-chip" type="button" title="Change nickname">
             <span class="nick-at">@</span>
             <span id="own-nick">—</span>
             <svg class="icon"><use href="#i-edit"/></svg>
           </button>
           <button id="btn-disconnect" class="btn btn-ghost-danger" type="button">
             <svg class="icon"><use href="#i-logout"/></svg>
-            <span>Desconectar</span>
+            <span>Disconnect</span>
           </button>
         </div>
       </header>
@@ -218,26 +218,26 @@
       <div class="workspace-body">
         <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
 
-        <aside id="sidebar" class="sidebar" aria-label="Conversas">
+        <aside id="sidebar" class="sidebar" aria-label="Chats">
           <div class="server-card">
             <div class="server-card-head">
               <div class="server-avatar" id="server-avatar">IR</div>
               <div class="server-card-info">
-                <strong id="server-card-name">Servidor</strong>
+                <strong id="server-card-name">Server</strong>
                 <span id="server-card-addr">—</span>
               </div>
               <span class="tls-badge" id="tls-badge">TLS</span>
             </div>
             <div class="server-card-status">
               <span class="status-dot" id="sidebar-dot"></span>
-              <span id="sidebar-status">Conectando…</span>
+              <span id="sidebar-status">Connecting…</span>
             </div>
           </div>
 
           <div id="embed-controls" class="embed-controls" hidden>
-            <label class="theme-picker theme-picker-embed" title="Tema da interface">
-              <span class="theme-picker-label">Tema</span>
-              <select class="theme-select" aria-label="Tema da interface">
+            <label class="theme-picker theme-picker-embed" title="Interface theme">
+              <span class="theme-picker-label">Theme</span>
+              <select class="theme-select" aria-label="Interface theme">
                 <option value="default">IRCraft</option>
                 <option value="devtopia">DevTopia</option>
               </select>
@@ -245,53 +245,53 @@
             <div class="embed-actions">
               <button id="embed-btn-nick" class="btn btn-ghost btn-sm" type="button">
                 <svg class="icon"><use href="#i-edit"/></svg>
-                <span>Apelido</span>
+                <span>Nickname</span>
               </button>
               <button id="embed-btn-disconnect" class="btn btn-ghost-danger btn-sm" type="button">
                 <svg class="icon"><use href="#i-logout"/></svg>
-                <span>Desconectar</span>
+                <span>Disconnect</span>
               </button>
             </div>
           </div>
 
           <div class="sidebar-section-head">
-            <span>Conversas</span>
-            <button id="btn-list-channels" class="mini-btn" type="button" title="Listar canais do servidor">
+            <span>Chats</span>
+            <button id="btn-list-channels" class="mini-btn" type="button" title="List server channels">
               <svg class="icon"><use href="#i-compass"/></svg>
-              <span>Listar canais</span>
+              <span>List channels</span>
             </button>
           </div>
 
-          <nav id="buffer-list" class="buffer-list" aria-label="Canais e conversas"></nav>
+          <nav id="buffer-list" class="buffer-list" aria-label="Channels and chats"></nav>
 
           <form id="join-form" class="join-form" autocomplete="off">
-            <label for="join-input" class="sr-only">Entrar em um canal</label>
+            <label for="join-input" class="sr-only">Join a channel</label>
             <span class="join-hash" aria-hidden="true">#</span>
-            <input id="join-input" type="text" placeholder="entrar em canal" spellcheck="false" autocapitalize="off">
-            <button type="submit" class="join-submit" aria-label="Entrar no canal">
+            <input id="join-input" type="text" placeholder="join a channel" spellcheck="false" autocapitalize="off">
+            <button type="submit" class="join-submit" aria-label="Join channel">
               <svg class="icon"><use href="#i-plus"/></svg>
             </button>
           </form>
 
           <div class="sidebar-foot">
-            <span class="kbd-hint"><kbd>/</kbd> comandos</span>
-            <button id="btn-help" class="link-btn" type="button">Ajuda</button>
+            <span class="kbd-hint"><kbd>/</kbd> commands</span>
+            <button id="btn-help" class="link-btn" type="button">Help</button>
           </div>
         </aside>
 
         <main class="chat-pane">
           <div id="chat-backdrop" class="chat-backdrop" aria-hidden="true" hidden></div>
           <header class="chat-header">
-            <button id="embed-btn-sidebar" class="icon-btn embed-only" type="button" aria-label="Abrir conversas">
+            <button id="embed-btn-sidebar" class="icon-btn embed-only" type="button" aria-label="Open chats">
               <svg class="icon"><use href="#i-menu"/></svg>
             </button>
-            <button id="btn-members-toggle" class="icon-btn mobile-only" type="button" aria-label="Mostrar detalhes e membros">
+            <button id="btn-members-toggle" class="icon-btn mobile-only" type="button" aria-label="Show details and members">
               <svg class="icon"><use href="#i-users"/></svg>
             </button>
             <div class="chat-title-wrap">
               <div class="chat-title-row">
                 <span id="buffer-icon" class="buffer-icon" aria-hidden="true"><svg class="icon"><use href="#i-server"/></svg></span>
-                <h1 id="buffer-title">Painel do servidor</h1>
+                <h1 id="buffer-title">Server panel</h1>
                 <span id="buffer-subtitle" class="buffer-subtitle"></span>
               </div>
               <p id="buffer-topic" class="buffer-topic" hidden></p>
@@ -299,11 +299,11 @@
             <div class="chat-actions" id="chat-actions">
               <button id="btn-part" class="btn btn-ghost btn-sm" type="button" hidden>
                 <svg class="icon"><use href="#i-door"/></svg>
-                <span>Sair do canal</span>
+                <span>Leave channel</span>
               </button>
               <button id="btn-close-query" class="btn btn-ghost btn-sm" type="button" hidden>
                 <svg class="icon"><use href="#i-x"/></svg>
-                <span>Fechar conversa</span>
+                <span>Close chat</span>
               </button>
             </div>
           </header>
@@ -312,34 +312,34 @@
             <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text" tabindex="0"></div>
             <button id="btn-jump-bottom" class="jump-bottom" type="button" hidden>
               <svg class="icon"><use href="#i-arrow-down"/></svg>
-              <span id="jump-label">Ir para o fim</span>
+              <span id="jump-label">Jump to bottom</span>
             </button>
           </div>
 
           <form id="composer" class="composer" autocomplete="off">
             <div class="composer-box">
-              <button type="button" id="btn-commands" class="composer-tool" aria-label="Abrir lista de comandos" title="Comandos (/)">/</button>
-              <textarea id="composer-input" rows="1" placeholder="Mensagem para #canal" spellcheck="true"></textarea>
-              <button type="submit" id="btn-send" class="send-btn" aria-label="Enviar mensagem" title="Enviar (Enter)">
+              <button type="button" id="btn-commands" class="composer-tool" aria-label="Open command list" title="Commands (/)">/</button>
+              <textarea id="composer-input" rows="1" placeholder="Message #channel" spellcheck="true"></textarea>
+              <button type="submit" id="btn-send" class="send-btn" aria-label="Send message" title="Send (Enter)">
                 <svg class="icon"><use href="#i-send"/></svg>
               </button>
             </div>
             <div class="composer-foot">
-              <span><kbd>Enter</kbd> envia · <kbd>Shift</kbd>+<kbd>Enter</kbd> quebra linha · <kbd>/</kbd> comandos</span>
+              <span><kbd>Enter</kbd> sends · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>/</kbd> commands</span>
               <span id="composer-target"></span>
             </div>
-            <div id="command-palette" class="command-palette" role="listbox" aria-label="Comandos" hidden></div>
+            <div id="command-palette" class="command-palette" role="listbox" aria-label="Commands" hidden></div>
           </form>
         </main>
 
-        <aside id="members-panel" class="members-panel" aria-label="Detalhes do canal">
+        <aside id="members-panel" class="members-panel" aria-label="Channel details">
           <div id="members-content" class="members-content"></div>
         </aside>
       </div>
     </section>
   </div>
 
-  <!-- Modal genérico -->
+  <!-- Generic modal -->
   <div id="modal-root" class="modal-root" hidden>
     <div class="modal-backdrop" data-modal-close></div>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -348,7 +348,7 @@
           <h2 id="modal-title"></h2>
           <p id="modal-subtitle"></p>
         </div>
-        <button class="icon-btn modal-close" type="button" data-modal-close aria-label="Fechar">
+        <button class="icon-btn modal-close" type="button" data-modal-close aria-label="Close">
           <svg class="icon"><use href="#i-x"/></svg>
         </button>
       </header>

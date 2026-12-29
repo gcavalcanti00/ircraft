@@ -59,7 +59,7 @@ def connect_ws(page, ws_url, nick, channel, timeout=45000):
     page.fill("#connect-channel", channel)
     page.click("#connect-submit")
     page.wait_for_selector("#workspace", state="visible", timeout=timeout)
-    wait_text(page, "#conn-status-label", "Conectado", timeout=timeout)
+    wait_text(page, "#conn-status-label", "Connected", timeout=timeout)
     wait_buffer_title(page, channel, timeout=timeout)
 
 

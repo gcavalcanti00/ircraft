@@ -51,7 +51,7 @@ export class ScriptHost {
         if (result === null || result === false) return null;
         if (result && typeof result === 'object') current = result;
       } catch (error) {
-        console.error(`[scriptHost] erro em gancho ${stage}:`, error);
+        console.error(`[scriptHost] error in ${stage} hook:`, error);
         this.bus.emit('script:error', { stage, error });
       }
     }
@@ -64,9 +64,9 @@ export class ScriptHost {
    * Pode substituir um comando embutido de mesmo nome.
    */
   registerAlias(name, handler, meta = {}) {
-    if (typeof handler !== 'function') throw new TypeError('Alias precisa de uma função handler');
+    if (typeof handler !== 'function') throw new TypeError('Alias needs a handler function');
     const key = String(name ?? '').replace(/^\//, '').toLowerCase();
-    if (!key) throw new Error('Nome de alias vazio');
+    if (!key) throw new Error('Empty alias name');
     const unregisterRouter = this.router.register(key, (ctx) => handler(ctx), {
       source: 'script',
       description: meta.description || 'Alias de script',
@@ -81,7 +81,7 @@ export class ScriptHost {
 
   /** Gancho síncrono sobre mensagens IRC recebidas. Devolva null/false para descartar. */
   addIncomingHook(handler) {
-    if (typeof handler !== 'function') throw new TypeError('Gancho precisa ser função');
+    if (typeof handler !== 'function') throw new TypeError('Hook must be a function');
     this._incomingHooks.push(handler);
     return () => {
       const index = this._incomingHooks.indexOf(handler);
@@ -91,7 +91,7 @@ export class ScriptHost {
 
   /** Gancho síncrono sobre comandos IRC enviados. Devolva null/false para cancelar. */
   addOutgoingHook(handler) {
-    if (typeof handler !== 'function') throw new TypeError('Gancho precisa ser função');
+    if (typeof handler !== 'function') throw new TypeError('Hook must be a function');
     this._outgoingHooks.push(handler);
     return () => {
       const index = this._outgoingHooks.indexOf(handler);

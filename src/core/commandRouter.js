@@ -45,9 +45,9 @@ export class CommandRouter {
    * Retorna uma função para desregistrar.
    */
   register(name, handler, meta = {}) {
-    if (typeof handler !== 'function') throw new TypeError('Handler de comando precisa ser função');
+    if (typeof handler !== 'function') throw new TypeError('Command handler must be a function');
     const key = String(name ?? '').replace(/^\//, '').toLowerCase();
-    if (!key) throw new Error('Nome de comando vazio');
+    if (!key) throw new Error('Empty command name');
     const entry = {
       name: key,
       handler,
@@ -107,7 +107,7 @@ export class CommandRouter {
 
     const command = this.commands.get(name);
     if (!command) {
-      const text = `Comando desconhecido: /${name}. Digite /help para ver os comandos.`;
+      const text = `Unknown command: /${name}. Type /help to see the commands.`;
       session.addLocalNotice(id, text, 'error');
       session._toast('error', text);
       return false;
@@ -122,8 +122,8 @@ export class CommandRouter {
         raw,
       });
     } catch (error) {
-      console.error(`[commandRouter] erro em /${name}:`, error);
-      const text = `Erro ao executar /${name}: ${error.message}`;
+      console.error(`[commandRouter] error in /${name}:`, error);
+      const text = `Error running /${name}: ${error.message}`;
       session.addLocalNotice(id, text, 'error');
       session._toast('error', text);
       return false;
@@ -133,7 +133,7 @@ export class CommandRouter {
   _sendPlain(session, bufferId, text) {
     const buffer = session.buffers.get(bufferId);
     if (!buffer || buffer.type === 'status') {
-      const message = 'No painel do servidor, use comandos com / (por exemplo: /join #canal).';
+      const message = 'In the server panel, use commands with / (for example: /join #channel).';
       session.addLocalNotice('status', message, 'error');
       session._toast('error', message);
       return false;

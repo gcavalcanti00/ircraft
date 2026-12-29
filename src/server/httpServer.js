@@ -65,7 +65,7 @@ function readJsonBody(req) {
     req.on('data', (chunk) => {
       size += chunk.length;
       if (size > MAX_BODY_BYTES) {
-        const error = new Error('Corpo da requisição grande demais.');
+        const error = new Error('Request body too large.');
         error.statusCode = 413;
         reject(error);
         req.destroy();
@@ -81,14 +81,14 @@ function readJsonBody(req) {
       try {
         const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          const error = new Error('JSON inválido: esperado um objeto.');
+          const error = new Error('Invalid JSON: expected an object.');
           error.statusCode = 400;
           reject(error);
           return;
         }
         resolve(parsed);
       } catch {
-        const error = new Error('JSON inválido.');
+        const error = new Error('Invalid JSON.');
         error.statusCode = 400;
         reject(error);
       }
@@ -150,12 +150,12 @@ async function serveStatic(req, res, pathname, baseDir = PUBLIC_DIR) {
     decoded = decodeURIComponent(pathname);
   } catch {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Caminho inválido');
+    res.end('Invalid path');
     return;
   }
   if (decoded.includes('\0')) {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Caminho inválido');
+    res.end('Invalid path');
     return;
   }
   const relative = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
@@ -170,12 +170,12 @@ async function serveStatic(req, res, pathname, baseDir = PUBLIC_DIR) {
     stat = await fsp.stat(filePath);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Não encontrado');
+    res.end('Not found');
     return;
   }
   if (!stat.isFile()) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Não encontrado');
+    res.end('Not found');
     return;
   }
   const ext = path.extname(filePath).toLowerCase();
@@ -197,13 +197,13 @@ async function serveStatic(req, res, pathname, baseDir = PUBLIC_DIR) {
   const stream = fs.createReadStream(filePath);
   stream.on('error', () => {
     if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Erro ao ler o arquivo');
+    res.end('Error reading the file');
   });
   stream.pipe(res);
 }
 
 export function createAppServer({ client, publicDir = PUBLIC_DIR } = {}) {
-  if (!client) throw new Error('createAppServer precisa de um client');
+  if (!client) throw new Error('createAppServer needs a client');
   const baseDir = path.resolve(publicDir);
 
   const server = http.createServer(async (req, res) => {
@@ -212,7 +212,7 @@ export function createAppServer({ client, publicDir = PUBLIC_DIR } = {}) {
     try {
       url = new URL(req.url || '/', 'http://localhost');
     } catch {
-      sendJson(res, 400, { ok: false, error: 'URL inválida.' });
+      sendJson(res, 400, { ok: false, error: 'Invalid URL.' });
       return;
     }
     const pathname = url.pathname;
@@ -256,7 +256,7 @@ export function createAppServer({ client, publicDir = PUBLIC_DIR } = {}) {
             channel: String(body.channel ?? ''),
           });
         } catch (error) {
-          const status = /conexão ativa/i.test(error.message) ? 409 : 400;
+          const status = /active connection/i.test(error.message) ? 409 : 400;
           sendJson(res, status, { ok: false, error: error.message });
           return;
         }
@@ -269,7 +269,7 @@ export function createAppServer({ client, publicDir = PUBLIC_DIR } = {}) {
         const bufferId = typeof body.bufferId === 'string' ? body.bufferId : 'status';
         const text = typeof body.text === 'string' ? body.text : '';
         if (text.length > MAX_INPUT_CHARS) {
-          sendJson(res, 413, { ok: false, error: 'Texto grande demais.' });
+          sendJson(res, 413, { ok: false, error: 'Text too large.' });
           return;
         }
         await client.executeInput(bufferId, text);
@@ -279,20 +279,20 @@ export function createAppServer({ client, publicDir = PUBLIC_DIR } = {}) {
 
       if (pathname === '/api/disconnect' && method === 'POST') {
         const body = await readJsonBody(req);
-        const reason = typeof body.reason === 'string' && body.reason.trim() ? body.reason.trim() : 'Saindo do IRCraft';
+        const reason = typeof body.reason === 'string' && body.reason.trim() ? body.reason.trim() : 'Leaving IRCraft';
         client.disconnect(reason);
         sendJson(res, 200, { ok: true });
         return;
       }
 
       if (pathname.startsWith('/api/')) {
-        sendJson(res, 404, { ok: false, error: 'Endpoint não encontrado.' });
+        sendJson(res, 404, { ok: false, error: 'Endpoint not found.' });
         return;
       }
 
       if (method !== 'GET' && method !== 'HEAD') {
         res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8', Allow: 'GET, HEAD' });
-        res.end('Método não permitido');
+        res.end('Method not allowed');
         return;
       }
 
@@ -307,8 +307,8 @@ export function createAppServer({ client, publicDir = PUBLIC_DIR } = {}) {
         return;
       }
       const status = Number(error.statusCode) || 500;
-      if (status >= 500) console.error('[httpServer] erro interno:', error);
-      sendJson(res, status, { ok: false, error: error.message || 'Erro interno.' });
+      if (status >= 500) console.error('[httpServer] internal error:', error);
+      sendJson(res, status, { ok: false, error: error.message || 'Internal error.' });
     }
   });
 

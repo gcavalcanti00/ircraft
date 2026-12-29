@@ -204,7 +204,7 @@ def open_normal_client(browser, site_url, nick, channel):
     page.fill("#connect-channel", channel)
     page.click("#connect-submit")
     page.wait_for_selector("#workspace:not([hidden])", timeout=45000)
-    page.wait_for_function("() => document.querySelector('#conn-status-label')?.textContent.includes('Conectado')", timeout=45000)
+    page.wait_for_function("() => document.querySelector('#conn-status-label')?.textContent.includes('Connected')", timeout=45000)
     page.wait_for_function(
         "(ch) => document.querySelector('#buffer-title')?.textContent.toLowerCase() === ch.toLowerCase()",
         arg=channel,

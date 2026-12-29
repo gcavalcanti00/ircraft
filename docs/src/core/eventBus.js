@@ -10,7 +10,7 @@ export class EventBus {
   }
 
   on(event, handler, options = {}) {
-    if (typeof handler !== 'function') throw new TypeError('Listener precisa ser função');
+    if (typeof handler !== 'function') throw new TypeError('Listener must be a function');
     const entry = { handler, once: Boolean(options.once) };
     if (!this.listeners.has(event)) this.listeners.set(event, []);
     this.listeners.get(event).push(entry);
@@ -42,7 +42,7 @@ export class EventBus {
         try {
           entry.handler(payload, event);
         } catch (error) {
-          console.error(`[eventBus] erro em listener de "${event}":`, error);
+          console.error(`[eventBus] error in listener for "${event}":`, error);
         }
       }
     }
@@ -50,7 +50,7 @@ export class EventBus {
       try {
         handler(event, payload);
       } catch (error) {
-        console.error(`[eventBus] erro em listener global de "${event}":`, error);
+        console.error(`[eventBus] error in global listener for "${event}":`, error);
       }
     }
   }

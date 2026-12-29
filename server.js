@@ -9,7 +9,7 @@ const port = Number(process.env.PORT || process.env.IRCRAFT_PORT || 3000);
 const host = process.env.HOST || '0.0.0.0';
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  console.error('Porta inválida. Defina PORT com um número entre 1 e 65535.');
+  console.error('Invalid port. Set PORT to a number between 1 and 65535.');
   process.exit(1);
 }
 
@@ -18,16 +18,16 @@ const server = createAppServer({ client });
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
-    console.error(`A porta ${port} já está em uso. Rode com outra porta: PORT=3001 node server.js`);
+    console.error(`Port ${port} is already in use. Run with another port: PORT=3001 node server.js`);
   } else {
-    console.error('Erro no servidor HTTP:', error);
+    console.error('HTTP server error:', error);
   }
   process.exit(1);
 });
 
 server.listen(port, host, () => {
-  console.log(`${APP_NAME} v${APP_VERSION} rodando em http://localhost:${port}`);
-  if (host === '0.0.0.0') console.log(`Escutando em todas as interfaces (porta ${port}).`);
+  console.log(`${APP_NAME} v${APP_VERSION} running at http://localhost:${port}`);
+  if (host === '0.0.0.0') console.log(`Listening on all interfaces (port ${port}).`);
 });
 
 let shuttingDown = false;
@@ -35,7 +35,7 @@ function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
   try {
-    client.disconnect('Servidor encerrando');
+    client.disconnect('Server shutting down');
   } catch {
     // ignora
   }

@@ -1,42 +1,42 @@
-[2026-12-27T18:35:22.084Z] Iniciando E2E contra irc.libera.chat:6697 (TLS)
-[2026-12-27T18:35:22.087Z] Nicks: irf4d85e5a, irf4d85e5b -> irf4d85e5c; canal: #ircraft-selftest-4d85e5
-[2026-12-27T18:35:24.165Z] OK Alice registrada no servidor (nick=irf4d85e5a, tls=true)
-[2026-12-27T18:35:24.165Z] OK Alice recebeu o nick pedido (irf4d85e5a)
-[2026-12-27T18:35:24.165Z] Servidor: cadmium.libera.chat | rede: ? | versão: ?
-[2026-12-27T18:35:29.232Z] OK Alice aparece na lista de usuários de #ircraft-selftest-4d85e5 (1 membro(s))
-[2026-12-27T18:35:31.067Z] OK Bob registrado no servidor (nick=irf4d85e5b, tls=true)
-[2026-12-27T18:35:31.067Z] OK Bob recebeu o nick pedido (irf4d85e5b)
-[2026-12-27T18:35:36.234Z] OK NAMES de Alice contém os dois membros: irf4d85e5a, irf4d85e5b
-[2026-12-27T18:35:36.234Z] OK NAMES de Bob contém os dois membros: irf4d85e5a, irf4d85e5b
-[2026-12-27T18:35:36.686Z] OK Bob recebeu o evento de tópico: "irf4d85e5a definiu o tópico: IRCraft v2.1 selftest 4d85e5"
-[2026-12-27T18:35:36.686Z] OK Tópico atualizado no estado de Bob
-[2026-12-27T18:35:36.686Z] OK Tópico atualizado no estado de Alice
-[2026-12-27T18:35:37.138Z] OK Bob recebeu mensagem de canal de irf4d85e5a: "canal alice->bob 4d85e5"
-[2026-12-27T18:35:37.584Z] OK Alice recebeu mensagem de canal de irf4d85e5b: "canal bob->alice 4d85e5"
-[2026-12-27T18:35:38.037Z] OK Bob recebeu PM de irf4d85e5a: "pm alice->bob 4d85e5"
-[2026-12-27T18:35:38.483Z] OK Alice recebeu PM de irf4d85e5b: "pm bob->alice 4d85e5"
-[2026-12-27T18:35:38.933Z] OK Bob trocou de apelido para irf4d85e5c
-[2026-12-27T18:35:38.933Z] OK Alice viu a troca de nick e atualizou a lista de membros (irf4d85e5a, irf4d85e5c)
-[2026-12-27T18:35:38.933Z] OK Query privada de Alice foi renomeada para o novo nick
-[2026-12-27T18:35:39.578Z] OK LIST concluído (1 canal(is) retornado(s) para a máscara #ircraft-selftest-4d85e5)
-[2026-12-27T18:35:39.578Z] OK Canal de teste #ircraft-selftest-4d85e5 apareceu na lista do servidor
-[2026-12-27T18:35:39.578Z] OK Itens da lista disponíveis (1)
-[2026-12-27T18:35:40.029Z] OK Bob saiu do canal (PART) e o buffer foi fechado
-[2026-12-27T18:35:40.029Z] OK Alice removeu Bob da lista de membros após o PART
-[2026-12-27T18:35:40.089Z] OK Alice desconectou (QUIT)
-[2026-12-27T18:35:40.089Z] OK Bob desconectou (QUIT)
-[2026-12-27T18:35:40.089Z] RESULTADO: E2E Libera PASSOU
-  trace: A connection {"status":"connecting","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5a","desiredNick":"irf4d85e5a","username":"irf4d85e5a","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
-  trace: A connection {"status":"registering","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5a","desiredNick":"irf4d85e5a","username":"irf4d85e5a","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
-  trace: A connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5a","desiredNick":"irf4d85e5a","username":"irf4d85e5a","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"","serverVersion":"","connectedAt":"2026-12-27T18:35:24.164Z","lastDisconnect":null}
-  trace: A connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5a","desiredNick":"irf4d85e5a","username":"irf4d85e5a","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-27T18:35:24.164Z","lastDisconnect":null}
-  trace: A connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5a","desiredNick":"irf4d85e5a","username":"irf4d85e5a","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-27T18:35:24.164Z","lastDisconnect":null}
-  trace: B connection {"status":"connecting","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5b","desiredNick":"irf4d85e5b","username":"irf4d85e5b","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
-  trace: B connection {"status":"registering","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5b","desiredNick":"irf4d85e5b","username":"irf4d85e5b","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
-  trace: B connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5b","desiredNick":"irf4d85e5b","username":"irf4d85e5b","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"","serverVersion":"","connectedAt":"2026-12-27T18:35:31.066Z","lastDisconnect":null}
-  trace: B connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5b","desiredNick":"irf4d85e5b","username":"irf4d85e5b","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-27T18:35:31.066Z","lastDisconnect":null}
-  trace: B connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5b","desiredNick":"irf4d85e5b","username":"irf4d85e5b","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-27T18:35:31.066Z","lastDisconnect":null}
-  trace: A nick {"oldNick":"irf4d85e5b","newNick":"irf4d85e5c","self":false}
-  trace: B nick {"oldNick":"irf4d85e5b","newNick":"irf4d85e5c","self":true}
-  trace: A connection {"status":"disconnected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5a","desiredNick":"irf4d85e5a","username":"irf4d85e5a","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-27T18:35:24.164Z","lastDisconnect":{"reason":"IRCraft selftest fim","wasError":false,"intentional":true,"at":"2026-12-27T18:35:40.033Z"},"reason":"IRCraft selftest fim","error":null,"intentional":true}
-  trace: B connection {"status":"disconnected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d85e5c","desiredNick":"irf4d85e5c","username":"irf4d85e5b","realname":"IRCraft selftest","serverName":"cadmium.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-27T18:35:31.066Z","lastDisconnect":{"reason":"IRCraft selftest fim","wasError":false,"intentional":true,"at":"2026-12-27T18:35:40.089Z"},"reason":"IRCraft selftest fim","error":null,"intentional":true}
+[2026-12-29T18:56:47.237Z] Iniciando E2E contra irc.libera.chat:6697 (TLS)
+[2026-12-29T18:56:47.240Z] Nicks: irf4d8418a, irf4d8418b -> irf4d8418c; canal: #ircraft-selftest-4d8418
+[2026-12-29T18:56:54.281Z] OK Alice registrada no servidor (nick=irf4d8418a, tls=true)
+[2026-12-29T18:56:54.281Z] OK Alice recebeu o nick pedido (irf4d8418a)
+[2026-12-29T18:56:54.281Z] Servidor: tantalum.libera.chat | rede: ? | versão: ?
+[2026-12-29T18:57:00.302Z] OK Alice aparece na lista de usuários de #ircraft-selftest-4d8418 (1 membro(s))
+[2026-12-29T18:57:07.263Z] OK Bob registrado no servidor (nick=irf4d8418b, tls=true)
+[2026-12-29T18:57:07.263Z] OK Bob recebeu o nick pedido (irf4d8418b)
+[2026-12-29T18:57:13.282Z] OK NAMES de Alice contém os dois membros: irf4d8418a, irf4d8418b
+[2026-12-29T18:57:13.282Z] OK NAMES de Bob contém os dois membros: irf4d8418a, irf4d8418b
+[2026-12-29T18:57:13.736Z] OK Bob recebeu o evento de tópico: "irf4d8418a set the topic: IRCraft v2.1 selftest 4d8418"
+[2026-12-29T18:57:13.736Z] OK Tópico atualizado no estado de Bob
+[2026-12-29T18:57:13.787Z] OK Tópico atualizado no estado de Alice
+[2026-12-29T18:57:14.242Z] OK Bob recebeu mensagem de canal de irf4d8418a: "canal alice->bob 4d8418"
+[2026-12-29T18:57:14.690Z] OK Alice recebeu mensagem de canal de irf4d8418b: "canal bob->alice 4d8418"
+[2026-12-29T18:57:15.147Z] OK Bob recebeu PM de irf4d8418a: "pm alice->bob 4d8418"
+[2026-12-29T18:57:15.604Z] OK Alice recebeu PM de irf4d8418b: "pm bob->alice 4d8418"
+[2026-12-29T18:57:16.054Z] OK Bob trocou de apelido para irf4d8418c
+[2026-12-29T18:57:16.054Z] OK Alice viu a troca de nick e atualizou a lista de membros (irf4d8418a, irf4d8418c)
+[2026-12-29T18:57:16.055Z] OK Query privada de Alice foi renomeada para o novo nick
+[2026-12-29T18:57:16.705Z] OK LIST concluído (1 canal(is) retornado(s) para a máscara #ircraft-selftest-4d8418)
+[2026-12-29T18:57:16.705Z] OK Canal de teste #ircraft-selftest-4d8418 apareceu na lista do servidor
+[2026-12-29T18:57:16.705Z] OK Itens da lista disponíveis (1)
+[2026-12-29T18:57:17.162Z] OK Bob saiu do canal (PART) e o buffer foi fechado
+[2026-12-29T18:57:17.162Z] OK Alice removeu Bob da lista de membros após o PART
+[2026-12-29T18:57:17.224Z] OK Alice desconectou (QUIT)
+[2026-12-29T18:57:17.224Z] OK Bob desconectou (QUIT)
+[2026-12-29T18:57:17.224Z] RESULTADO: E2E Libera PASSOU
+  trace: A connection {"status":"connecting","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418a","desiredNick":"irf4d8418a","username":"irf4d8418a","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
+  trace: A connection {"status":"registering","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418a","desiredNick":"irf4d8418a","username":"irf4d8418a","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
+  trace: A connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418a","desiredNick":"irf4d8418a","username":"irf4d8418a","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"","serverVersion":"","connectedAt":"2026-12-29T18:56:54.280Z","lastDisconnect":null}
+  trace: A connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418a","desiredNick":"irf4d8418a","username":"irf4d8418a","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-29T18:56:54.280Z","lastDisconnect":null}
+  trace: A connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418a","desiredNick":"irf4d8418a","username":"irf4d8418a","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-29T18:56:54.280Z","lastDisconnect":null}
+  trace: B connection {"status":"connecting","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418b","desiredNick":"irf4d8418b","username":"irf4d8418b","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
+  trace: B connection {"status":"registering","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418b","desiredNick":"irf4d8418b","username":"irf4d8418b","realname":"IRCraft selftest","serverName":"","network":"","serverVersion":"","connectedAt":null,"lastDisconnect":null}
+  trace: B connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418b","desiredNick":"irf4d8418b","username":"irf4d8418b","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"","serverVersion":"","connectedAt":"2026-12-29T18:57:07.262Z","lastDisconnect":null}
+  trace: B connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418b","desiredNick":"irf4d8418b","username":"irf4d8418b","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-29T18:57:07.262Z","lastDisconnect":null}
+  trace: B connection {"status":"connected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418b","desiredNick":"irf4d8418b","username":"irf4d8418b","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-29T18:57:07.262Z","lastDisconnect":null}
+  trace: B nick {"oldNick":"irf4d8418b","newNick":"irf4d8418c","self":true}
+  trace: A nick {"oldNick":"irf4d8418b","newNick":"irf4d8418c","self":false}
+  trace: A connection {"status":"disconnected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418a","desiredNick":"irf4d8418a","username":"irf4d8418a","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-29T18:56:54.280Z","lastDisconnect":{"reason":"IRCraft selftest fim","wasError":false,"intentional":true,"at":"2026-12-29T18:57:17.224Z"},"reason":"IRCraft selftest fim","error":null,"intentional":true}
+  trace: B connection {"status":"disconnected","host":"irc.libera.chat","port":6697,"tls":true,"wsUrl":"","nick":"irf4d8418c","desiredNick":"irf4d8418c","username":"irf4d8418b","realname":"IRCraft selftest","serverName":"tantalum.libera.chat","network":"Libera.Chat","serverVersion":"solanum-1.0-dev","connectedAt":"2026-12-29T18:57:07.262Z","lastDisconnect":{"reason":"IRCraft selftest fim","wasError":false,"intentional":true,"at":"2026-12-29T18:57:17.224Z"},"reason":"IRCraft selftest fim","error":null,"intentional":true}

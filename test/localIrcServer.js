@@ -122,7 +122,7 @@ export function createLocalIrcServer(options = {}) {
     if (!trimmed) return;
     const reply = /^ping\b/i.test(trimmed)
       ? 'pong'
-      : `recebi: ${trimmed}`;
+      : `received: ${trimmed}`;
     setTimeout(() => {
       if (target.startsWith('#') || target.startsWith('&')) {
         if (!bot.channels.has(target)) return;
@@ -193,8 +193,8 @@ export function createLocalIrcServer(options = {}) {
     sendNumeric(client, '251', '', `There are ${clients.size} users and 0 invisible on 1 servers`);
     sendNumeric(client, '255', '', `I have ${clients.size} clients and 1 servers`);
     sendNumeric(client, '375', '', `- ${SERVER_NAME} Message of the day -`);
-    sendNumeric(client, '372', '', '- Servidor IRC local do IRCraft, só para testes.');
-    sendNumeric(client, '372', '', '- Entre em um canal com /join #teste e fale à vontade.');
+    sendNumeric(client, '372', '', '- IRCraft local IRC server, for tests only.');
+    sendNumeric(client, '372', '', '- Join a channel with /join #teste and talk freely.');
     sendNumeric(client, '376', '', 'End of /MOTD command.');
   }
 
@@ -432,7 +432,7 @@ export function createLocalIrcServer(options = {}) {
         try {
           handleClientLine(client, line);
         } catch (error) {
-          sendNumeric(client, '400', '', `Erro interno do servidor de teste: ${error.message}`);
+          sendNumeric(client, '400', '', `Test server internal error: ${error.message}`);
         }
       }
       if (client.buffer.length > 65536) client.buffer = '';

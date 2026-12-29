@@ -55,7 +55,7 @@ export class IrcWebSocketConnection {
   }
 
   addIncomingMiddleware(fn) {
-    if (typeof fn !== 'function') throw new TypeError('Middleware precisa ser função');
+    if (typeof fn !== 'function') throw new TypeError('Middleware must be a function');
     this.incomingMiddleware.push(fn);
     return () => {
       const index = this.incomingMiddleware.indexOf(fn);
@@ -64,7 +64,7 @@ export class IrcWebSocketConnection {
   }
 
   addOutgoingMiddleware(fn) {
-    if (typeof fn !== 'function') throw new TypeError('Middleware precisa ser função');
+    if (typeof fn !== 'function') throw new TypeError('Middleware must be a function');
     this.outgoingMiddleware.push(fn);
     return () => {
       const index = this.outgoingMiddleware.indexOf(fn);
@@ -78,7 +78,7 @@ export class IrcWebSocketConnection {
   }
 
   connect({ host, port, tls = true, wsUrl = '', timeoutMs = 15000 } = {}) {
-    if (this.socket) throw new Error('Já existe uma conexão em andamento.');
+    if (this.socket) throw new Error('A connection is already in progress.');
     this._lastError = null;
     this._closing = false;
     this._rxBuffer = '';
@@ -88,7 +88,7 @@ export class IrcWebSocketConnection {
     try {
       parsed = new URL(this._url);
     } catch {
-      const error = makeWsError('URL WebSocket inválida. Use wss://servidor/caminho.');
+      const error = makeWsError('Invalid WebSocket URL. Use wss://server/path.');
       this._lastError = error;
       this._setState('disconnected');
       this.bus.emit('socket:error', error);
@@ -96,7 +96,7 @@ export class IrcWebSocketConnection {
       return;
     }
     if (parsed.protocol !== 'wss:' && parsed.protocol !== 'ws:') {
-      const error = makeWsError('A URL WebSocket deve começar com wss:// ou ws://.');
+      const error = makeWsError('The WebSocket URL must start with wss:// or ws://.');
       this._lastError = error;
       this._setState('disconnected');
       this.bus.emit('socket:error', error);
@@ -110,7 +110,7 @@ export class IrcWebSocketConnection {
 
     this._connectTimer = setTimeout(() => {
       if (this.state === 'connecting') {
-        const error = new Error('Tempo limite de conexão esgotado.');
+        const error = new Error('Connection timed out.');
         error.code = 'ETIMEDOUT';
         this._lastError = error;
         this.bus.emit('socket:error', error);
@@ -133,7 +133,7 @@ export class IrcWebSocketConnection {
         ? new WebSocket(this._url, [IRCV3_SUBPROTOCOL])
         : new WebSocket(this._url);
     } catch (error) {
-      const failure = makeWsError(`Não foi possível abrir a conexão WebSocket: ${error?.message || 'endereço inválido.'}`);
+      const failure = makeWsError(`Could not open the WebSocket connection: ${error?.message || 'invalid address.'}`);
       this._lastError = failure;
       this._setState('disconnected');
       this.bus.emit('socket:error', failure);
@@ -163,7 +163,7 @@ export class IrcWebSocketConnection {
   _onSocketError(ws) {
     if (this.socket !== ws) return;
     const error = makeWsError(
-      'Não foi possível abrir a conexão WebSocket. Verifique a URL, a rede e se o servidor aceita WebSocket.',
+      'Could not open the WebSocket connection. Check the URL, the network, and whether the server accepts WebSocket.',
     );
     this._lastError = error;
     // Se a primeira tentativa usou subprotocolo e falhou antes de abrir,
@@ -192,7 +192,7 @@ export class IrcWebSocketConnection {
   _feedText(text) {
     this._rxBuffer += String(text ?? '');
     if (this._rxBuffer.length > MAX_RX_BUFFER && !this._rxBuffer.includes('\n')) {
-      const error = makeWsError('Mensagem recebida do servidor excede o limite de segurança.');
+      const error = makeWsError('Message received from the server exceeds the safety limit.');
       error.code = 'EMSGSIZE';
       this._lastError = error;
       this.bus.emit('socket:error', error);
@@ -240,7 +240,7 @@ export class IrcWebSocketConnection {
         }
         if (result && typeof result === 'object') message = result;
       } catch (error) {
-        console.error('[ircWebSocketConnection] erro em gancho de entrada:', error);
+        console.error('[ircWebSocketConnection] error in incoming hook:', error);
         this.bus.emit('script:error', { stage: 'incoming', error });
       }
     }
@@ -259,7 +259,7 @@ export class IrcWebSocketConnection {
     const code = event?.code;
     if (!this._closing && !this._lastError && code && code !== 1000) {
       this._lastError = makeWsError(
-        `A conexão WebSocket foi recusada ou encerrada (código ${code}). Verifique a URL e se o servidor aceita WebSocket.`,
+        `The WebSocket connection was refused or closed (code ${code}). Check the URL and whether the server accepts WebSocket.`,
       );
       this.bus.emit('socket:error', this._lastError);
     }
@@ -292,7 +292,7 @@ export class IrcWebSocketConnection {
         if (result === null || result === false) return false;
         if (result && typeof result === 'object') message = result;
       } catch (error) {
-        console.error('[ircWebSocketConnection] erro em gancho de saída:', error);
+        console.error('[ircWebSocketConnection] error in outgoing hook:', error);
         this.bus.emit('script:error', { stage: 'outgoing', error });
       }
     }

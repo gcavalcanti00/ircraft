@@ -1,27 +1,19 @@
-[15:34:47] OK build do site: Site gerado em /workspace/ircraft/docs: 18 arquivos, 422.1 KB
-[15:34:47] Servidor IRC local pronto em 127.0.0.1:58255 (EcoBot ativo)
-[15:34:47] Proxy WebSocket local pronto em ws://127.0.0.1:47949/
-[15:34:47] Site estático (docs/) servido em http://127.0.0.1:33041/
-[15:34:48] == Fluxo desktop no site estático + WebSocket local ==
-[15:34:49] OK tela de conexão do site carregou com campo WebSocket e preset Ergo Testnet; captura site-connect.png
-[15:34:50] OK conectado via ws:// local; canal #site aberto com site_alice e EcoBot
-[15:34:50] OK mensagem de canal enviada e resposta do EcoBot (pong) recebida
-[15:34:50] OK /topic aplicado e exibido no cabeçalho
-[15:34:50] OK /me (ação) enviado e exibido
-[15:34:50] OK mensagem privada para EcoBot e resposta na query
-[15:34:51] OK troca de apelido no site: site_alice -> site_alice2
-[15:34:52] OK modal de canais listou #site; captura site-channels.png
-[15:34:52] OK captura site-connected.png
-[15:34:52] OK desconexão no site voltou à tela de conexão
-[15:34:52] == Fluxo mobile no site estático (390x844) ==
-[15:34:54] OK site mobile conectou por WebSocket local e recebeu pong; captura site-mobile-connected.png
-[15:34:54] OK desconexão no fluxo mobile do site
-[15:34:54] == Fluxo real no Ergo Testnet público (wss://testnet.ergo.chat/webirc) ==
-[15:35:02] OK dois clientes no Ergo Testnet: irAcc64b1 e irBcc64b1 no canal #ircraft-cc64b1; membros visíveis
-[15:35:03] OK mensagem de canal de Alice recebida por Bob e ecoada para Alice
-[15:35:03] OK tópico do canal propagado para os dois clientes
-[15:35:04] OK mensagens privadas nos dois sentidos (Alice -> Bob -> Alice)
-[15:35:06] OK troca de apelido pública: irAcc64b1 -> irAcc64b12, refletida em Bob
-[15:35:06] OK captura site-public-ergo.png
-[15:35:07] OK desconexão dos dois clientes públicos
-[15:35:07] RESULTADO: SITE E2E PASSOU
+[15:55:47] OK build do site: Site built in /workspace/ircraft/docs: 18 files, 421.1 KB
+[15:55:47] Servidor IRC local pronto em 127.0.0.1:36815 (EcoBot ativo)
+[15:55:48] Proxy WebSocket local pronto em ws://127.0.0.1:44171/
+[15:55:48] Site estático (docs/) servido em http://127.0.0.1:37933/
+[15:55:48] == Fluxo desktop no site estático + WebSocket local ==
+[15:55:50] OK tela de conexão do site carregou com campo WebSocket e preset Ergo Testnet; captura site-connect.png
+[15:55:50] OK conectado via ws:// local; canal #site aberto com site_alice e EcoBot
+[15:55:50] OK mensagem de canal enviada e resposta do EcoBot (pong) recebida
+[15:55:50] OK /topic aplicado e exibido no cabeçalho
+[15:55:50] OK /me (ação) enviado e exibido
+[15:55:51] OK mensagem privada para EcoBot e resposta na query
+[15:55:51] OK troca de apelido no site: site_alice -> site_alice2
+[15:55:52] OK modal de canais listou #site; captura site-channels.png
+[15:55:52] OK captura site-connected.png
+[15:55:52] OK desconexão no site voltou à tela de conexão
+[15:55:52] == Fluxo mobile no site estático (390x844) ==
+[15:55:54] OK site mobile conectou por WebSocket local e recebeu pong; captura site-mobile-connected.png
+[15:55:54] OK desconexão no fluxo mobile do site
+[15:55:54] RESULTADO: SITE E2E PASSOU

@@ -28,7 +28,7 @@ export class IrcConnection {
   }
 
   addIncomingMiddleware(fn) {
-    if (typeof fn !== 'function') throw new TypeError('Middleware precisa ser função');
+    if (typeof fn !== 'function') throw new TypeError('Middleware must be a function');
     this.incomingMiddleware.push(fn);
     return () => {
       const index = this.incomingMiddleware.indexOf(fn);
@@ -37,7 +37,7 @@ export class IrcConnection {
   }
 
   addOutgoingMiddleware(fn) {
-    if (typeof fn !== 'function') throw new TypeError('Middleware precisa ser função');
+    if (typeof fn !== 'function') throw new TypeError('Middleware must be a function');
     this.outgoingMiddleware.push(fn);
     return () => {
       const index = this.outgoingMiddleware.indexOf(fn);
@@ -51,7 +51,7 @@ export class IrcConnection {
   }
 
   connect({ host, port, tls: useTls = true, timeoutMs = 15000 }) {
-    if (this.socket) throw new Error('Já existe uma conexão em andamento.');
+    if (this.socket) throw new Error('A connection is already in progress.');
     this._lastError = null;
     this._closing = false;
     this._rxBuffer = '';
@@ -83,7 +83,7 @@ export class IrcConnection {
 
     this._connectTimer = setTimeout(() => {
       if (this.state === 'connecting') {
-        const error = new Error('Tempo limite de conexão esgotado.');
+        const error = new Error('Connection timed out.');
         error.code = 'ETIMEDOUT';
         this._lastError = error;
         this.bus.emit('socket:error', error);
@@ -114,7 +114,7 @@ export class IrcConnection {
     if (this.socket !== socket) return;
     this._rxBuffer += chunk;
     if (this._rxBuffer.length > MAX_RX_BUFFER && !this._rxBuffer.includes('\n')) {
-      const error = new Error('Linha recebida do servidor excede o limite de segurança.');
+      const error = new Error('Line received from the server exceeds the safety limit.');
       error.code = 'EMSGSIZE';
       this._lastError = error;
       this.bus.emit('socket:error', error);
@@ -152,7 +152,7 @@ export class IrcConnection {
         }
         if (result && typeof result === 'object') message = result;
       } catch (error) {
-        console.error('[ircConnection] erro em gancho de entrada:', error);
+        console.error('[ircConnection] error in incoming hook:', error);
         this.bus.emit('script:error', { stage: 'incoming', error });
       }
     }
@@ -186,7 +186,7 @@ export class IrcConnection {
         if (result === null || result === false) return false;
         if (result && typeof result === 'object') message = result;
       } catch (error) {
-        console.error('[ircConnection] erro em gancho de saída:', error);
+        console.error('[ircConnection] error in outgoing hook:', error);
         this.bus.emit('script:error', { stage: 'outgoing', error });
       }
     }

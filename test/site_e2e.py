@@ -93,7 +93,7 @@ def connect_ws(page, ws_url, nick, channel, timeout=25000):
     page.fill("#connect-channel", channel)
     page.click("#connect-submit")
     page.wait_for_selector("#workspace", state="visible", timeout=timeout)
-    wait_text(page, "#conn-status-label", "Conectado", timeout=timeout)
+    wait_text(page, "#conn-status-label", "Connected", timeout=timeout)
     wait_buffer_title(page, channel, timeout=timeout)
 
 
@@ -120,7 +120,7 @@ def assert_no_errors(bucket, label):
 
 def run_local_flow(browser, web_port, ws_port):
     log("== Fluxo desktop no site estático + WebSocket local ==")
-    context = browser.new_context(viewport={"width": 1440, "height": 950}, locale="pt-BR")
+    context = browser.new_context(viewport={"width": 1440, "height": 950}, locale="en-US")
     page = context.new_page()
     errors = []
     collect_errors(page, errors)
@@ -150,7 +150,7 @@ def run_local_flow(browser, web_port, ws_port):
     log("OK /me (ação) enviado e exibido")
 
     send_message(page, "/msg EcoBot oi privado do site")
-    wait_text(page, "#messages", "recebi: oi privado do site")
+    wait_text(page, "#messages", "received: oi privado do site")
     log("OK mensagem privada para EcoBot e resposta na query")
 
     page.click('.buffer-item[data-buffer-id="#site"]')
@@ -165,7 +165,7 @@ def run_local_flow(browser, web_port, ws_port):
 
     page.click("#btn-list-channels")
     page.wait_for_selector("#modal-root", state="visible", timeout=5000)
-    wait_text(page, "#channels-status", "canal listado", timeout=10000)
+    wait_text(page, "#channels-status", "channel listed", timeout=10000)
     wait_text(page, "#channels-list", "#site")
     page.screenshot(path=str(RESULTS / "site-channels.png"))
     log("OK modal de canais listou #site; captura site-channels.png")
@@ -188,7 +188,7 @@ def run_local_flow(browser, web_port, ws_port):
 
 def run_mobile_flow(browser, web_port, ws_port):
     log("== Fluxo mobile no site estático (390x844) ==")
-    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, locale="pt-BR")
+    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, locale="en-US")
     page = context.new_page()
     errors = []
     collect_errors(page, errors)
@@ -214,8 +214,8 @@ def run_public_ergo_flow(browser):
     bob_nick = f"irB{RUN}"
     alice_new = f"irA{RUN}2"
     channel = f"#ircraft-{RUN}"
-    ctx_a = browser.new_context(viewport={"width": 1440, "height": 950}, locale="pt-BR")
-    ctx_b = browser.new_context(viewport={"width": 1440, "height": 950}, locale="pt-BR")
+    ctx_a = browser.new_context(viewport={"width": 1440, "height": 950}, locale="en-US")
+    ctx_b = browser.new_context(viewport={"width": 1440, "height": 950}, locale="en-US")
     alice = ctx_a.new_page()
     bob = ctx_b.new_page()
     errors_a, errors_b = [], []

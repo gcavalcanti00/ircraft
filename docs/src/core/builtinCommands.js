@@ -20,16 +20,16 @@ export function registerCoreCommands(router) {
     'join',
     (ctx) => {
       const { session, args, argv } = ctx;
-      if (!args) return fail(ctx, 'Use /join #canal [chave].');
+      if (!args) return fail(ctx, 'Use /join #channel [key].');
       const channels = (argv[0] || '').split(',').map((c) => c.trim()).filter(Boolean);
-      if (channels.length === 0) return fail(ctx, 'Use /join #canal [chave].');
+      if (channels.length === 0) return fail(ctx, 'Use /join #channel [key].');
       let sent = false;
       for (const channel of channels) {
         if (session.joinChannel(channel, argv[1] || '')) sent = true;
       }
       return sent;
     },
-    { description: 'Entra em um ou mais canais (separe por vírgula).', usage: '#canal [chave]' },
+    { description: 'Join one or more channels (separate with commas).', usage: '#channel [key]' },
   );
 
   router.register(
@@ -48,17 +48,17 @@ export function registerCoreCommands(router) {
           channel = current.name;
           reason = args;
         } else {
-          return fail(ctx, 'Use /part #canal [motivo].');
+          return fail(ctx, 'Use /part #channel [reason].');
         }
       } else if (current && current.type === 'channel') {
         channel = current.name;
       } else {
-        return fail(ctx, 'Use /part #canal [motivo].');
+        return fail(ctx, 'Use /part #channel [reason].');
       }
       if (!session.partChannel(channel, reason)) return false;
       return true;
     },
-    { description: 'Sai do canal atual (ou do canal indicado).', usage: '[#canal] [motivo]' },
+    { description: 'Leave the current channel (or the given channel).', usage: '[#channel] [reason]' },
   );
 
   router.register(
@@ -66,7 +66,7 @@ export function registerCoreCommands(router) {
     (ctx) => {
       const { session, args, argv } = ctx;
       const { first, rest } = splitFirst(args);
-      if (!first || !rest) return fail(ctx, 'Use /msg destino texto da mensagem.');
+      if (!first || !rest) return fail(ctx, 'Use /msg target message text.');
       const target = first;
       if (!isChannelName(target, session.chantypes)) {
         const id = session.openQuery(target, { activate: true });
@@ -74,32 +74,32 @@ export function registerCoreCommands(router) {
       }
       return Boolean(session.sendMessage(target, rest));
     },
-    { description: 'Envia uma mensagem privada ou para um canal.', usage: 'destino texto' },
+    { description: 'Send a private message or a channel message.', usage: 'target text' },
   );
 
   router.register(
     'query',
     (ctx) => {
       const nick = ctx.argv[0] || '';
-      if (!nick) return fail(ctx, 'Use /query apelido.');
+      if (!nick) return fail(ctx, 'Use /query nickname.');
       return Boolean(ctx.session.openQuery(nick, { activate: true }));
     },
-    { description: 'Abre uma conversa privada sem enviar mensagem.', usage: 'apelido' },
+    { description: 'Open a private chat without sending a message.', usage: 'nickname' },
   );
 
   router.register(
     'nick',
     (ctx) => {
-      if (!ctx.args) return fail(ctx, 'Use /nick novo_apelido.');
+      if (!ctx.args) return fail(ctx, 'Use /nick new_nickname.');
       return ctx.session.changeNick(ctx.argv[0] || ctx.args);
     },
-    { description: 'Troca o seu apelido (nick).', usage: 'novo_apelido' },
+    { description: 'Change your nickname (nick).', usage: 'new_nickname' },
   );
 
   router.register(
     'list',
     (ctx) => ctx.session.listChannels(ctx.args),
-    { description: 'Lista os canais públicos do servidor (opcionalmente por máscara).', usage: '[máscara]' },
+    { description: 'List the server\'s public channels (optionally by mask).', usage: '[mask]' },
   );
 
   router.register(
@@ -110,63 +110,63 @@ export function registerCoreCommands(router) {
       if (current && current.type === 'channel') {
         if (!args) {
           const info = current.topic
-            ? `Tópico de ${current.name}: ${current.topic}${current.topicSetBy ? ` — definido por ${current.topicSetBy}` : ''}`
-            : `${current.name} não tem tópico definido.`;
+            ? `Topic of ${current.name}: ${current.topic}${current.topicSetBy ? ` — set by ${current.topicSetBy}` : ''}`
+            : `${current.name} has no topic set.`;
           session.addLocalNotice(bufferId, info, 'system');
           return true;
         }
         return session.setTopic(current.name, args);
       }
       const { first, rest } = splitFirst(args);
-      if (!first) return fail(ctx, 'Use /topic #canal [novo tópico].');
+      if (!first) return fail(ctx, 'Use /topic #channel [new topic].');
       if (rest) return session.setTopic(first, rest);
       const channel = session._getChannel(first);
-      if (!channel) return fail(ctx, `Você não está no canal ${first}.`);
+      if (!channel) return fail(ctx, `You are not in channel ${first}.`);
       const info = channel.topic
-        ? `Tópico de ${channel.name}: ${channel.topic}${channel.topicSetBy ? ` — definido por ${channel.topicSetBy}` : ''}`
-        : `${channel.name} não tem tópico definido.`;
+        ? `Topic of ${channel.name}: ${channel.topic}${channel.topicSetBy ? ` — set by ${channel.topicSetBy}` : ''}`
+        : `${channel.name} has no topic set.`;
       session.addLocalNotice(bufferId, info, 'system');
       return true;
     },
-    { description: 'Mostra ou define o tópico do canal atual.', usage: '[#canal] [novo tópico]' },
+    { description: 'Show or set the current channel\'s topic.', usage: '[#channel] [new topic]' },
   );
 
   router.register(
     'me',
     (ctx) => {
       const { session, args, bufferId } = ctx;
-      if (!args) return fail(ctx, 'Use /me uma ação.');
+      if (!args) return fail(ctx, 'Use /me an action.');
       const current = session.buffers.get(bufferId);
       if (!current || (current.type !== 'channel' && current.type !== 'query')) {
-        return fail(ctx, 'Use /me dentro de um canal ou conversa privada.');
+        return fail(ctx, 'Use /me inside a channel or private chat.');
       }
       return Boolean(session.sendMessage(current.name, args, { action: true }));
     },
-    { description: 'Envia uma ação (aparece como * apelido ação).', usage: 'ação' },
+    { description: 'Send an action (shown as * nickname action).', usage: 'action' },
   );
 
   router.register(
     'whois',
     (ctx) => {
-      if (!ctx.args) return fail(ctx, 'Use /whois apelido.');
+      if (!ctx.args) return fail(ctx, 'Use /whois nickname.');
       return ctx.session.whois(ctx.argv[0] || ctx.args);
     },
-    { description: 'Consulta informações de um usuário no servidor.', usage: 'apelido' },
+    { description: 'Look up information about a user on the server.', usage: 'nickname' },
   );
 
   router.register(
     'quote',
     (ctx) => {
-      if (!ctx.args) return fail(ctx, 'Use /quote <linha IRC>.');
+      if (!ctx.args) return fail(ctx, 'Use /quote <IRC line>.');
       return ctx.session.sendRaw(ctx.args);
     },
-    { description: 'Envia uma linha IRC crua ao servidor.', usage: '<linha>' },
+    { description: 'Send a raw IRC line to the server.', usage: '<line>' },
   );
 
   router.register(
     'clear',
     (ctx) => ctx.session.clearBuffer(ctx.bufferId),
-    { description: 'Limpa as mensagens da conversa atual (só na sua tela).', usage: '' },
+    { description: 'Clear the messages in the current chat (your screen only).', usage: '' },
   );
 
   router.register(
@@ -174,13 +174,13 @@ export function registerCoreCommands(router) {
     (ctx) => {
       const buffer = ctx.session.buffers.get(ctx.bufferId);
       if (!buffer || buffer.type !== 'query') {
-        return fail(ctx, 'Use /close dentro de uma conversa privada (para canais, use /part).');
+        return fail(ctx, 'Use /close inside a private chat (for channels, use /part).');
       }
       ctx.session.buffers.delete(buffer.id);
       ctx.session.bus.emit('buffer:remove', { id: buffer.id, reason: 'closed', name: buffer.name });
       return true;
     },
-    { description: 'Fecha a janela de uma conversa privada (não sai de canais).', usage: '' },
+    { description: 'Close a private chat window (does not leave channels).', usage: '' },
   );
 
   router.register(
@@ -192,34 +192,34 @@ export function registerCoreCommands(router) {
       let text;
       if (wanted) {
         const cmd = commands.find((c) => c.name === wanted);
-        if (!cmd) return fail(ctx, `Comando não encontrado: /${wanted}.`);
-        text = `/${cmd.name}${cmd.usage ? ` ${cmd.usage}` : ''}\n${cmd.description || 'Sem descrição.'}`;
+        if (!cmd) return fail(ctx, `Command not found: /${wanted}.`);
+        text = `/${cmd.name}${cmd.usage ? ` ${cmd.usage}` : ''}\n${cmd.description || 'No description.'}`;
       } else {
         text = [
-          'Comandos disponíveis (digite /help <comando> para detalhes):',
+          'Available commands (type /help <command> for details):',
           ...commands.map((c) => `/${c.name}${c.usage ? ` ${c.usage}` : ''} — ${c.description}`),
           '',
-          'Fora de comandos, o texto é enviado ao canal ou à conversa privada ativa.',
+          'Outside commands, text is sent to the active channel or private chat.',
         ].join('\n');
       }
       session.addLocalNotice(bufferId, text, 'system');
       return true;
     },
-    { description: 'Mostra a lista de comandos ou ajuda de um comando.', usage: '[comando]' },
+    { description: 'Show the command list or help for one command.', usage: '[command]' },
   );
 
   const quitHandler = (ctx) => {
-    const reason = ctx.args || 'Saindo do IRCraft';
+    const reason = ctx.args || 'Leaving IRCraft';
     const ok = ctx.session.disconnect(reason);
-    if (!ok) return fail(ctx, 'Você já está desconectado.');
+    if (!ok) return fail(ctx, 'You are already disconnected.');
     return true;
   };
   router.register('quit', quitHandler, {
-    description: 'Desconecta do servidor e encerra a sessão.',
-    usage: '[motivo]',
+    description: 'Disconnect from the server and end the session.',
+    usage: '[reason]',
   });
   router.register('disconnect', quitHandler, {
-    description: 'Alias de /quit: desconecta do servidor.',
-    usage: '[motivo]',
+    description: 'Alias for /quit: disconnect from the server.',
+    usage: '[reason]',
   });
 }

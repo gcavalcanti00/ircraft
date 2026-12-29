@@ -31,30 +31,30 @@ export function translateConnectionError(error) {
   switch (code) {
     case 'ENOTFOUND':
     case 'EAI_AGAIN':
-      return 'Servidor não encontrado (DNS). Verifique o endereço.';
+      return 'Server not found (DNS). Check the address.';
     case 'ECONNREFUSED':
-      return 'Conexão recusada pelo servidor. Verifique host e porta.';
+      return 'Connection refused by the server. Check host and port.';
     case 'ETIMEDOUT':
-      return 'Tempo limite de conexão esgotado.';
+      return 'Connection timed out.';
     case 'ECONNRESET':
-      return 'A conexão foi redefinida pelo servidor.';
+      return 'The connection was reset by the server.';
     case 'EHOSTUNREACH':
     case 'ENETUNREACH':
-      return 'Servidor inalcançável a partir desta rede.';
+      return 'Server unreachable from this network.';
     case 'CERT_HAS_EXPIRED':
-      return 'Certificado TLS expirado.';
+      return 'TLS certificate expired.';
     case 'DEPTH_ZERO_SELF_SIGNED_CERT':
     case 'SELF_SIGNED_CERT_IN_CHAIN':
     case 'UNABLE_TO_VERIFY_LEAF_SIGNATURE':
-      return 'Certificado TLS não confiável.';
+      return 'Untrusted TLS certificate.';
     case 'ERR_TLS_CERT_ALTNAME_INVALID':
-      return 'O certificado TLS não corresponde ao endereço do servidor.';
+      return 'The TLS certificate does not match the server address.';
     case 'EMSGSIZE':
-      return error.message || 'Mensagem grande demais.';
+      return error.message || 'Message too large.';
     case 'WS_ERROR':
-      return error.message || 'Não foi possível conectar por WebSocket.';
+      return error.message || 'Could not connect over WebSocket.';
     default:
-      return error?.message ? `Erro de rede: ${error.message}` : 'Erro de conexão desconhecido.';
+      return error?.message ? `Network error: ${error.message}` : 'Unknown connection error.';
   }
 }
 
@@ -175,7 +175,7 @@ export class IrcSession {
     const buffer = {
       id: STATUS_ID,
       type: 'status',
-      name: 'Painel do servidor',
+      name: 'Server panel',
       topic: '',
       topicSetBy: '',
       topicSetAt: null,
@@ -342,8 +342,8 @@ export class IrcSession {
     if (this.status !== 'connected') {
       const message =
         this.status === 'registering' || this.status === 'connecting'
-          ? 'Aguarde o registro no servidor terminar.'
-          : 'Você não está conectado.';
+          ? 'Wait for server registration to finish.'
+          : 'You are not connected.';
       this._toast('error', message);
       return false;
     }
@@ -356,7 +356,7 @@ export class IrcSession {
 
   connect(params = {}) {
     if (this.status !== 'disconnected') {
-      throw new Error('Já existe uma conexão ativa.');
+      throw new Error('There is already an active connection.');
     }
     const wsUrl = String(params.wsUrl ?? '').trim();
     let host = String(params.host ?? '').trim();
@@ -367,12 +367,12 @@ export class IrcSession {
       try {
         parsed = new URL(wsUrl);
       } catch {
-        throw new Error('URL WebSocket inválida. Use wss://servidor/caminho.');
+        throw new Error('Invalid WebSocket URL. Use wss://server/path.');
       }
       if (parsed.protocol !== 'wss:' && parsed.protocol !== 'ws:') {
-        throw new Error('A URL WebSocket deve começar com wss:// ou ws://.');
+        throw new Error('The WebSocket URL must start with wss:// or ws://.');
       }
-      if (!parsed.hostname) throw new Error('A URL WebSocket não tem servidor.');
+      if (!parsed.hostname) throw new Error('The WebSocket URL has no server.');
       host = parsed.hostname;
       port = parsed.port ? Number(parsed.port) : (parsed.protocol === 'wss:' ? 443 : 80);
       tls = parsed.protocol === 'wss:';
@@ -382,15 +382,15 @@ export class IrcSession {
     const realname = String(params.realname ?? '').trim() || nick;
     const channelInput = String(params.channel ?? '').trim();
 
-    if (!host) throw new Error('Informe o servidor.');
-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Porta inválida.');
-    if (!nick) throw new Error('Informe um apelido (nick).');
+    if (!host) throw new Error('Provide a server.');
+    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid port.');
+    if (!nick) throw new Error('Provide a nickname (nick).');
     if (/\s/.test(nick) || /[,*?!@:#&]/.test(nick)) {
-      throw new Error('Apelido inválido: use letras, números, _ ou - sem espaços.');
+      throw new Error('Invalid nickname: use letters, numbers, _ or - without spaces.');
     }
     if (nick.length > 30) nick = nick.slice(0, 30);
-    if (/\s/.test(username)) throw new Error('Usuário inválido: não use espaços.');
-    if (/[\r\n]/.test(realname)) throw new Error('Nome real inválido.');
+    if (/\s/.test(username)) throw new Error('Invalid username: do not use spaces.');
+    if (/[\r\n]/.test(realname)) throw new Error('Invalid real name.');
 
     const autoJoin = channelInput
       .split(/[\s,]+/)
@@ -411,8 +411,8 @@ export class IrcSession {
     this._emitConnection();
     this._emitBuffer(statusBuffer);
     const targetLabel = wsUrl || `${host}:${port}`;
-    const transportLabel = wsUrl ? 'WebSocket' : (tls ? 'TLS' : 'texto puro');
-    this._addStatus('system', `Conectando a ${targetLabel} (${transportLabel})…`);
+    const transportLabel = wsUrl ? 'WebSocket' : (tls ? 'TLS' : 'plain text');
+    this._addStatus('system', `Connecting to ${targetLabel} (${transportLabel})…`);
 
     try {
       this.connection.connect({ host, port, tls, wsUrl });
@@ -440,13 +440,13 @@ export class IrcSession {
     this._errorMessageShown = false;
     this._serverErrorText = null;
     this._emitConnection();
-    this._addStatus('system', `Conectado. Registrando como ${this.desiredNick}…`);
+    this._addStatus('system', `Connected. Registering as ${this.desiredNick}…`);
     this.connection.send('NICK', this.desiredNick);
     this.connection.send('USER', this.username, '0', '*', this.realname);
     clearTimeout(this._registrationTimer);
     this._registrationTimer = setTimeout(() => {
       if (this.status === 'registering') {
-        const text = 'Tempo esgotado aguardando o registro do apelido.';
+        const text = 'Timed out waiting for nickname registration.';
         this._addStatus('error', text);
         this._toast('error', text);
         this._disconnectReason = text;
@@ -460,7 +460,7 @@ export class IrcSession {
   _onSocketError(error) {
     const text = translateConnectionError(error);
     this._errorMessageShown = true;
-    this._addStatus('error', `Erro de conexão: ${text}`);
+    this._addStatus('error', `Connection error: ${text}`);
   }
 
   _onClose(info) {
@@ -474,23 +474,23 @@ export class IrcSession {
         ? translateConnectionError(info.error)
         : this._serverErrorText || null;
     const reason = intentional
-      ? this._disconnectReason || 'Desconectado.'
-      : errorText || 'Conexão encerrada pelo servidor.';
+      ? this._disconnectReason || 'Disconnected.'
+      : errorText || 'Connection closed by the server.';
 
     if (wasStatus !== 'disconnected') {
       if (intentional) {
-        this._addStatus('system', `Desconectado de ${this.options?.host || 'servidor'}.`);
+        this._addStatus('system', `Disconnected from ${this.options?.host || 'server'}.`);
       } else if (info.error) {
-        if (!this._errorMessageShown) this._addStatus('error', `Erro de conexão: ${errorText}`);
-        else this._addStatus('system', 'Conexão encerrada.');
+        if (!this._errorMessageShown) this._addStatus('error', `Connection error: ${errorText}`);
+        else this._addStatus('system', 'Connection closed.');
       } else if (this._serverErrorText) {
-        if (!this._errorMessageShown) this._addStatus('error', `O servidor encerrou a conexão: ${this._serverErrorText}`);
-        else this._addStatus('system', 'Conexão encerrada.');
+        if (!this._errorMessageShown) this._addStatus('error', `The server closed the connection: ${this._serverErrorText}`);
+        else this._addStatus('system', 'Connection closed.');
       } else {
-        this._addStatus('error', 'Conexão encerrada pelo servidor.');
+        this._addStatus('error', 'Connection closed by the server.');
       }
       if (this.channelList.listing) {
-        this._endChannelListError('Conexão encerrada durante a lista de canais.');
+        this._endChannelListError('Connection closed during the channel list.');
       }
     }
 
@@ -553,9 +553,9 @@ export class IrcSession {
         this._handleMode(prefix, params);
         break;
       case 'ERROR':
-        this._serverErrorText = params[0] || 'Erro enviado pelo servidor.';
+        this._serverErrorText = params[0] || 'Error sent by the server.';
         this._errorMessageShown = true;
-        this._addStatus('error', `O servidor informou: ${this._serverErrorText}`);
+        this._addStatus('error', `The server said: ${this._serverErrorText}`);
         break;
       case 'WALLOPS':
         this._addStatus('notice', `[WALLOPS] ${params[0] || ''}`.trim());
@@ -580,7 +580,7 @@ export class IrcSession {
         this._nickAttempts = 0;
         this._errorMessageShown = false;
         if (!wasRegistered) {
-          this._addStatus('system', `Registrado com sucesso como ${this.nick} em ${this.serverName}.`);
+          this._addStatus('system', `Successfully registered as ${this.nick} on ${this.serverName}.`);
           this._emitConnection();
           const autoJoin = this.options?.autoJoin || [];
           for (const channel of autoJoin) {
@@ -635,7 +635,7 @@ export class IrcSession {
         break;
       }
       case '375':
-        this._addStatus('system', params[1] || 'Início do MOTD');
+        this._addStatus('system', params[1] || 'Start of MOTD');
         break;
       case '372': {
         const text = (params[1] || '').replace(/^- /, '');
@@ -643,10 +643,10 @@ export class IrcSession {
         break;
       }
       case '376':
-        this._addStatus('system', params[1] || 'Fim do MOTD');
+        this._addStatus('system', params[1] || 'End of MOTD');
         break;
       case '422':
-        this._addStatus('notice', params[1] || 'O servidor não tem MOTD.');
+        this._addStatus('notice', params[1] || 'The server has no MOTD.');
         break;
       case '331': {
         const channel = this._getChannel(params[1] || '');
@@ -665,7 +665,7 @@ export class IrcSession {
           this._emitBuffer(channel);
           this._addMessage(channel.id, {
             kind: 'topic',
-            text: `Tópico do canal: ${channel.topic || '(vazio)'}`,
+            text: `Channel topic: ${channel.topic || '(empty)'}`,
             meta: { topic: true },
           });
         }
@@ -739,13 +739,13 @@ export class IrcSession {
         });
         this._addStatus(
           'system',
-          `Lista de canais recebida: ${this.channelList.count} canais${this.channelList.truncated ? ' (limite atingido)' : ''}.`,
+          `Channel list received: ${this.channelList.count} channels${this.channelList.truncated ? ' (limit reached)' : ''}.`,
         );
         break;
       }
       case '263':
       case '416': {
-        const text = params[params.length - 1] || 'Não foi possível listar os canais agora.';
+        const text = params[params.length - 1] || 'Could not list channels right now.';
         if (this.channelList.listing) this._endChannelListError(text);
         else this._addStatus('error', text, { meta: { numeric: num } });
         break;
@@ -753,7 +753,7 @@ export class IrcSession {
       case '432':
       case '437':
       case '433': {
-        const text = params[params.length - 1] || 'Apelido indisponível.';
+        const text = params[params.length - 1] || 'Nickname unavailable.';
         if (this.status === 'registering') {
           this._tryNextNick(text);
         } else {
@@ -773,41 +773,41 @@ export class IrcSession {
         break;
       }
       case '312': {
-        this._addStatus('notice', `WHOIS servidor: ${params[2] || ''}${params[3] ? ` (${params[3]})` : ''}`, {
+        this._addStatus('notice', `WHOIS server: ${params[2] || ''}${params[3] ? ` (${params[3]})` : ''}`, {
           meta: { numeric: num, nick: params[1] },
         });
         break;
       }
       case '313':
-        this._addStatus('notice', `WHOIS ${params[1] || ''}: operador da rede.`, { meta: { numeric: num } });
+        this._addStatus('notice', `WHOIS ${params[1] || ''}: network operator.`, { meta: { numeric: num } });
         break;
       case '317': {
         const idle = Number(params[2] || 0);
         const signon = unixToIso(params[3]);
         this._addStatus(
           'notice',
-          `WHOIS ${params[1] || ''}: ${idle}s ocioso${signon ? `, conectado desde ${signon}` : ''}.`,
+          `WHOIS ${params[1] || ''}: ${idle}s idle${signon ? `, connected since ${signon}` : ''}.`,
           { meta: { numeric: num } },
         );
         break;
       }
       case '318':
-        this._addStatus('notice', `WHOIS ${params[1] || ''}: fim da consulta.`, { meta: { numeric: num } });
+        this._addStatus('notice', `WHOIS ${params[1] || ''}: end of query.`, { meta: { numeric: num } });
         break;
       case '319':
-        this._addStatus('notice', `WHOIS ${params[1] || ''} canais: ${params[2] || '(nenhum)'}`, { meta: { numeric: num } });
+        this._addStatus('notice', `WHOIS ${params[1] || ''} channels: ${params[2] || '(none)'}`, { meta: { numeric: num } });
         break;
       case '330':
         this._addStatus('notice', `WHOIS ${params[1] || ''}: conta ${params[2] || ''}.`, { meta: { numeric: num } });
         break;
       case '671':
-        this._addStatus('notice', `WHOIS ${params[1] || ''}: ${params[2] || 'conexão segura'}.`, { meta: { numeric: num } });
+        this._addStatus('notice', `WHOIS ${params[1] || ''}: ${params[2] || 'secure connection'}.`, { meta: { numeric: num } });
         break;
       case '301':
         this._addStatus('notice', `WHOIS ${params[1] || ''}: ausente — ${params[2] || ''}`, { meta: { numeric: num } });
         break;
       default: {
-        const text = params[params.length - 1] || `Resposta numérica ${num}`;
+        const text = params[params.length - 1] || `Numeric reply ${num}`;
         const isError = Number(num) >= 400;
         this._addStatus(isError ? 'error' : 'notice', text, { meta: { numeric: num } });
         break;
@@ -818,7 +818,7 @@ export class IrcSession {
   _tryNextNick(reason) {
     this._nickAttempts += 1;
     if (this._nickAttempts > 6) {
-      const text = `Não foi possível registrar um apelido: ${reason}`;
+      const text = `Could not register a nickname: ${reason}`;
       this._addStatus('error', text);
       this._toast('error', text);
       this._disconnectReason = text;
@@ -839,7 +839,7 @@ export class IrcSession {
     this.desiredNick = candidate;
     this.nick = candidate;
     this.connection.send('NICK', candidate);
-    this._addStatus('notice', `${reason} Tentando o apelido "${candidate}"…`);
+    this._addStatus('notice', `${reason} Trying nickname "${candidate}"…`);
   }
 
   _handlePrivmsg(prefix, params) {
@@ -922,7 +922,7 @@ export class IrcSession {
           kind: 'join',
           nick: this.nick,
           self: true,
-          text: `Você entrou em ${channel.name}.`,
+          text: `You joined ${channel.name}.`,
         });
         this.bus.emit('buffer:activate', { id: channel.id });
       } else {
@@ -930,7 +930,7 @@ export class IrcSession {
         if (!channel) continue;
         this._addUser(channel, nick, []);
         this._emitBuffer(channel);
-        this._addMessage(channel.id, { kind: 'join', nick, text: `${nick} entrou no canal.` });
+        this._addMessage(channel.id, { kind: 'join', nick, text: `${nick} joined the channel.` });
       }
     }
   }
@@ -947,18 +947,18 @@ export class IrcSession {
           kind: 'part',
           nick,
           self: true,
-          text: `Você saiu de ${channel.name}${reason ? ` (${reason})` : ''}.`,
+          text: `You left ${channel.name}${reason ? ` (${reason})` : ''}.`,
         });
         this.buffers.delete(channel.id);
         this.bus.emit('buffer:remove', { id: channel.id, reason: 'part', name: channel.name });
-        this._addStatus('system', `Você saiu de ${channel.name}${reason ? ` (${reason})` : ''}.`);
+        this._addStatus('system', `You left ${channel.name}${reason ? ` (${reason})` : ''}.`);
       } else {
         channel.users.delete(ircLower(nick));
         this._emitBuffer(channel);
         this._addMessage(channel.id, {
           kind: 'part',
           nick,
-          text: `${nick} saiu do canal${reason ? ` (${reason})` : ''}.`,
+          text: `${nick} left the channel${reason ? ` (${reason})` : ''}.`,
         });
       }
     }
@@ -976,18 +976,18 @@ export class IrcSession {
         kind: 'kick',
         nick: by,
         self: true,
-        text: `Você foi expulso de ${channel.name} por ${by}${reason ? `: ${reason}` : ''}.`,
+        text: `You were kicked from ${channel.name} by ${by}${reason ? `: ${reason}` : ''}.`,
       });
       this.buffers.delete(channel.id);
       this.bus.emit('buffer:remove', { id: channel.id, reason: 'kick', name: channel.name });
-      this._addStatus('system', `Você foi expulso de ${channel.name} por ${by}${reason ? `: ${reason}` : ''}.`);
+      this._addStatus('system', `You were kicked from ${channel.name} by ${by}${reason ? `: ${reason}` : ''}.`);
     } else {
       channel.users.delete(ircLower(victim));
       this._emitBuffer(channel);
       this._addMessage(channel.id, {
         kind: 'kick',
         nick: by,
-        text: `${victim} foi expulso por ${by}${reason ? `: ${reason}` : ''}.`,
+        text: `${victim} was kicked by ${by}${reason ? `: ${reason}` : ''}.`,
       });
     }
   }
@@ -1003,7 +1003,7 @@ export class IrcSession {
         this._addMessage(buffer.id, {
           kind: 'quit',
           nick,
-          text: `${nick} saiu da rede${reason ? ` (${reason})` : ''}.`,
+          text: `${nick} left the network${reason ? ` (${reason})` : ''}.`,
         });
       } else if (buffer.type === 'query' && ircEquals(buffer.name, nick)) {
         buffer.online = false;
@@ -1011,7 +1011,7 @@ export class IrcSession {
         this._addMessage(buffer.id, {
           kind: 'quit',
           nick,
-          text: `${nick} saiu da rede${reason ? ` (${reason})` : ''}.`,
+          text: `${nick} left the network${reason ? ` (${reason})` : ''}.`,
         });
       }
     }
@@ -1035,7 +1035,7 @@ export class IrcSession {
       this._addMessage(buffer.id, {
         kind: 'nick',
         nick: oldNick,
-        text: `${oldNick} agora é ${newNick}.`,
+        text: `${oldNick} is now ${newNick}.`,
       });
     }
 
@@ -1043,7 +1043,7 @@ export class IrcSession {
       const previous = this.nick;
       this.nick = newNick;
       this.desiredNick = newNick;
-      this._addStatus('nick', `Você agora é conhecido como ${newNick}.`);
+      this._addStatus('nick', `You are now known as ${newNick}.`);
       this.bus.emit('nick', { oldNick: previous, newNick, self: true });
     } else {
       this._renameQueryBuffer(oldNick, newNick);
@@ -1093,7 +1093,7 @@ export class IrcSession {
     this._addMessage(channel.id, {
       kind: 'topic',
       nick: setter,
-      text: topic ? `${setter} definiu o tópico: ${topic}` : `${setter} removeu o tópico.`,
+      text: topic ? `${setter} set the topic: ${topic}` : `${setter} cleared the topic.`,
     });
   }
 
@@ -1132,11 +1132,11 @@ export class IrcSession {
         this._addMessage(channel.id, {
           kind: 'mode',
           nick: setter,
-          text: `${setter} definiu o modo ${text} em ${channel.name}.`,
+          text: `${setter} set mode ${text} on ${channel.name}.`,
         });
       }
     } else if (ircEquals(target, this.nick)) {
-      this._addStatus('notice', `Seu modo de usuário agora é ${modes || '(vazio)'}.`);
+      this._addStatus('notice', `Your user mode is now ${modes || '(empty)'}.`);
     }
   }
 
@@ -1221,22 +1221,22 @@ export class IrcSession {
     if (!this._requireConnected()) return false;
     let name = String(channel ?? '').trim();
     if (!name) {
-      this._toast('error', 'Informe o canal. Exemplo: /join #ircraft');
+      this._toast('error', 'Provide a channel. Example: /join #ircraft');
       return false;
     }
     if (/[\s,]/.test(name)) {
-      this._toast('error', 'Nome de canal inválido.');
+      this._toast('error', 'Invalid channel name.');
       return false;
     }
     if (!isChannelName(name, this.chantypes)) name = `#${name}`;
     if (name.length > 64) {
-      this._toast('error', 'Nome de canal longo demais.');
+      this._toast('error', 'Channel name too long.');
       return false;
     }
     const existing = this._getChannel(name);
     if (existing && existing.joined) {
       this.bus.emit('buffer:activate', { id: existing.id });
-      this._toast('info', `Você já está em ${existing.name}.`);
+      this._toast('info', `You are already in ${existing.name}.`);
       return true;
     }
     this._sendJoin(name, key);
@@ -1247,7 +1247,7 @@ export class IrcSession {
     if (!this._requireConnected()) return false;
     const buffer = this._getChannel(channel);
     if (!buffer) {
-      this._toast('error', `Você não está no canal ${channel}.`);
+      this._toast('error', `You are not in channel ${channel}.`);
       return false;
     }
     const cleanReason = String(reason ?? '').replace(/[\r\n]+/g, ' ').trim();
@@ -1260,19 +1260,19 @@ export class IrcSession {
     if (!this._requireConnected()) return false;
     const nick = String(newNick ?? '').trim();
     if (!nick) {
-      this._toast('error', 'Informe o novo apelido. Exemplo: /nick novo_nick');
+      this._toast('error', 'Provide the new nickname. Example: /nick new_nick');
       return false;
     }
     if (/\s/.test(nick) || /[,*?!@:#&]/.test(nick)) {
-      this._toast('error', 'Apelido inválido: use letras, números, _ ou - sem espaços.');
+      this._toast('error', 'Invalid nickname: use letters, numbers, _ or - without spaces.');
       return false;
     }
     if (nick.length > 30) {
-      this._toast('error', 'O apelido deve ter no máximo 30 caracteres.');
+      this._toast('error', 'The nickname must be at most 30 characters.');
       return false;
     }
     if (ircEquals(nick, this.nick)) {
-      this._toast('info', `Você já é ${this.nick}.`);
+      this._toast('info', `You are already ${this.nick}.`);
       return false;
     }
     this.connection.send('NICK', nick);
@@ -1284,7 +1284,7 @@ export class IrcSession {
     const cleanTarget = String(target ?? '').trim();
     let body = String(text ?? '').replace(/\r\n?/g, '\n').trim();
     if (!cleanTarget) {
-      this._toast('error', 'Destinatário vazio.');
+      this._toast('error', 'Empty recipient.');
       return null;
     }
     if (!body) return null;
@@ -1295,20 +1295,20 @@ export class IrcSession {
     if (isChannel) {
       buffer = this._getChannel(cleanTarget);
       if (!buffer) {
-        this._toast('error', `Você não está em ${cleanTarget}. Use /join ${cleanTarget} primeiro.`);
+        this._toast('error', `You are not in ${cleanTarget}. Use /join ${cleanTarget} first.`);
         return null;
       }
       sendTarget = buffer.name;
     } else {
       if (ircEquals(cleanTarget, this.nick)) {
-        this._toast('error', 'Você não pode enviar mensagem para si mesmo.');
+        this._toast('error', 'You cannot send a message to yourself.');
         return null;
       }
       const existing = this.buffers.get(queryId(cleanTarget));
       const wasNew = !existing;
       buffer = this._ensureQuery(cleanTarget);
       if (wasNew) {
-        this._addMessage(buffer.id, { kind: 'system', text: `Conversa privada com ${cleanTarget}.` });
+        this._addMessage(buffer.id, { kind: 'system', text: `Private chat with ${cleanTarget}.` });
       }
       buffer.online = buffer.online !== false;
       sendTarget = buffer.name;
@@ -1334,17 +1334,17 @@ export class IrcSession {
     if (!this._requireConnected()) return null;
     const clean = String(nick ?? '').trim();
     if (!clean || /[\s,]/.test(clean) || isChannelName(clean, this.chantypes)) {
-      this._toast('error', 'Apelido inválido para conversa privada.');
+      this._toast('error', 'Invalid nickname for a private chat.');
       return null;
     }
     if (ircEquals(clean, this.nick)) {
-      this._toast('error', 'Você não pode abrir uma conversa consigo mesmo.');
+      this._toast('error', 'You cannot open a chat with yourself.');
       return null;
     }
     const existing = this.buffers.get(queryId(clean));
     const buffer = this._ensureQuery(clean);
     if (!existing) {
-      this._addMessage(buffer.id, { kind: 'system', text: `Conversa privada com ${clean}.` });
+      this._addMessage(buffer.id, { kind: 'system', text: `Private chat with ${clean}.` });
     }
     if (activate) this.bus.emit('buffer:activate', { id: buffer.id });
     return buffer.id;
@@ -1354,7 +1354,7 @@ export class IrcSession {
     if (!this._requireConnected()) return false;
     const buffer = this._getChannel(channel);
     if (!buffer) {
-      this._toast('error', `Você não está no canal ${channel}.`);
+      this._toast('error', `You are not in channel ${channel}.`);
       return false;
     }
     this.connection.send('TOPIC', buffer.name, String(text ?? ''));
@@ -1365,18 +1365,18 @@ export class IrcSession {
     if (!this._requireConnected()) return false;
     const clean = String(nick ?? '').trim();
     if (!clean || /[\s,]/.test(clean)) {
-      this._toast('error', 'Informe um apelido para /whois.');
+      this._toast('error', 'Provide a nickname for /whois.');
       return false;
     }
     this.connection.send('WHOIS', clean);
-    this._addStatus('system', `Consultando WHOIS de ${clean}…`);
+    this._addStatus('system', `Looking up WHOIS for ${clean}…`);
     return true;
   }
 
   listChannels(mask = '') {
     if (!this._requireConnected()) return false;
     if (this.channelList.listing) {
-      this._toast('info', 'A lista de canais já está sendo recebida.');
+      this._toast('info', 'The channel list is already being received.');
       return true;
     }
     const cleanMask = String(mask ?? '').trim().split(/\s+/)[0] || '';
@@ -1389,7 +1389,7 @@ export class IrcSession {
     if (!this._requireConnected()) return false;
     const clean = String(line ?? '').replace(/[\r\n]+/g, ' ').trim();
     if (!clean) {
-      this._toast('error', 'Use /quote seguido de uma linha IRC.');
+      this._toast('error', 'Use /quote followed by an IRC line.');
       return false;
     }
     return this.connection.sendRaw(clean);

@@ -88,7 +88,7 @@ def send_message(page, text):
 
 def run_local_flow(browser, app_port, irc_port):
     log("== Fluxo desktop local (texto puro, EcoBot) ==")
-    context = browser.new_context(viewport={"width": 1440, "height": 950}, locale="pt-BR")
+    context = browser.new_context(viewport={"width": 1440, "height": 950}, locale="en-US")
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda err: errors.append(f"pageerror: {err}"))
@@ -98,7 +98,7 @@ def run_local_flow(browser, app_port, irc_port):
     log(f"OK tela de conexão carregada; captura ui-connect.png")
 
     connect_form(page, "127.0.0.1", irc_port, "ui_alice", "#ui", tls=False)
-    wait_text(page, "#conn-status-label", "Conectado")
+    wait_text(page, "#conn-status-label", "Connected")
     wait_text(page, "#buffer-title", "#ui")
     wait_text(page, "#members-content", "ui_alice")
     wait_text(page, "#members-content", "EcoBot")
@@ -124,7 +124,7 @@ def run_local_flow(browser, app_port, irc_port):
     # Lista de canais do servidor.
     page.click("#btn-list-channels")
     page.wait_for_selector("#modal-root", state="visible", timeout=5000)
-    wait_text(page, "#channels-status", "canal listado", timeout=10000)
+    wait_text(page, "#channels-status", "channel listed", timeout=10000)
     wait_text(page, "#channels-list", "#ui")
     page.screenshot(path=str(RESULTS / "ui-channels.png"))
     log("OK modal de canais listou #ui; captura ui-channels.png")
@@ -142,7 +142,7 @@ def run_local_flow(browser, app_port, irc_port):
 
     # Mensagem privada via comando /msg: o EcoBot responde no buffer de query.
     send_message(page, "/msg EcoBot oi privado")
-    wait_text(page, "#messages", "recebi: oi privado")
+    wait_text(page, "#messages", "received: oi privado")
     log("OK mensagem privada para EcoBot e resposta recebida na query")
 
     # Desconexão.
@@ -157,12 +157,12 @@ def run_local_flow(browser, app_port, irc_port):
 
 def run_mobile_flow(browser, app_port, irc_port):
     log("== Fluxo mobile local (390x844) ==")
-    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, locale="pt-BR")
+    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, locale="en-US")
     page = context.new_page()
     page.goto(f"http://127.0.0.1:{app_port}/", wait_until="networkidle")
     page.screenshot(path=str(RESULTS / "ui-mobile-connect.png"))
     connect_form(page, "127.0.0.1", irc_port, "ui_mobile", "#ui-mobile", tls=False)
-    wait_text(page, "#conn-status-label", "Conectado")
+    wait_text(page, "#conn-status-label", "Connected")
     wait_text(page, "#buffer-title", "#ui-mobile")
     wait_text(page, "#members-content", "EcoBot")
     send_message(page, "ping")
@@ -183,13 +183,13 @@ def run_mobile_flow(browser, app_port, irc_port):
 
 def run_libera_flow(browser, app_port):
     log("== Fluxo real Libera.Chat TLS pela interface ==")
-    context = browser.new_context(viewport={"width": 1440, "height": 950}, locale="pt-BR")
+    context = browser.new_context(viewport={"width": 1440, "height": 950}, locale="en-US")
     page = context.new_page()
     page.goto(f"http://127.0.0.1:{app_port}/", wait_until="networkidle")
     nick = f"uir{RUN}"
     channel = f"#ircraft-ui-{RUN}"
     connect_form(page, "irc.libera.chat", 6697, nick, channel, tls=True, timeout=40000)
-    wait_text(page, "#conn-status-label", "Conectado", timeout=40000)
+    wait_text(page, "#conn-status-label", "Connected", timeout=40000)
     wait_text(page, "#buffer-title", channel, timeout=20000)
     wait_text(page, "#members-content", nick, timeout=20000)
     log(f"OK conectado via TLS a irc.libera.chat:6697 como {nick}, no canal {channel}")
@@ -197,7 +197,7 @@ def run_libera_flow(browser, app_port):
     msg = f"olá Libera via IRCraft {RUN}"
     send_message(page, msg)
     wait_text(page, "#messages", msg, timeout=15000)
-    wait_text(page, "#messages", "você", timeout=15000)
+    wait_text(page, "#messages", "you", timeout=15000)
     log("OK mensagem enviada ao canal real e ecoada de volta pelo servidor")
 
     topic = f"IRCraft UI selftest {RUN}"

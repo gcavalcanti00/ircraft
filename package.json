@@ -1,7 +1,7 @@
 {
   "name": "ircraft",
   "version": "2.1.0",
-  "description": "IRCraft — cliente IRC real com interface web, núcleo separado e preparado para scripts estilo mIRC.",
+  "description": "IRCraft — a real IRC client with a web interface, a separate core, and support for mIRC-style scripts.",
   "type": "module",
   "private": true,
   "main": "server.js",

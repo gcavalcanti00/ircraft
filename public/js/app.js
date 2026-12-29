@@ -24,23 +24,23 @@ const NICK_COLORS = [
 ];
 
 const STATUS_LABELS = {
-  connecting: 'Conectando…',
-  registering: 'Registrando apelido…',
-  connected: 'Conectado',
-  disconnected: 'Desconectado',
+  connecting: 'Connecting…',
+  registering: 'Registering nickname…',
+  connected: 'Connected',
+  disconnected: 'Disconnected',
 };
 
 const KIND_META = {
-  join: { icon: '→', label: 'entrou' },
-  part: { icon: '←', label: 'saiu' },
-  quit: { icon: '×', label: 'saiu da rede' },
-  kick: { icon: '✕', label: 'expulso' },
-  nick: { icon: '↻', label: 'apelido' },
-  topic: { icon: '#', label: 'tópico' },
-  mode: { icon: '±', label: 'modo' },
-  notice: { icon: 'i', label: 'aviso' },
-  error: { icon: '!', label: 'erro' },
-  system: { icon: '·', label: 'sistema' },
+  join: { icon: '→', label: 'joined' },
+  part: { icon: '←', label: 'left' },
+  quit: { icon: '×', label: 'left the network' },
+  kick: { icon: '✕', label: 'kicked' },
+  nick: { icon: '↻', label: 'nickname' },
+  topic: { icon: '#', label: 'topic' },
+  mode: { icon: '±', label: 'mode' },
+  notice: { icon: 'i', label: 'notice' },
+  error: { icon: '!', label: 'error' },
+  system: { icon: '·', label: 'system' },
   motd: { icon: '·', label: 'motd' },
 };
 
@@ -364,7 +364,7 @@ function initChatBackground() {
   if (type === 'image' || type === 'video') {
     src = resolveBackgroundSrc(URL_PARAMS.get('bgSrc'));
     if (!src) {
-      console.warn('IRCraft: fundo dinâmico ignorado (bgSrc ausente ou não permitido).');
+      console.warn('IRCraft: dynamic background ignored (bgSrc missing or not allowed).');
       return;
     }
   }
@@ -461,8 +461,8 @@ function nickColor(nick) {
   return NICK_COLORS[hash % NICK_COLORS.length];
 }
 
-const timeFormatter = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
-const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
+const timeFormatter = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit' });
+const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
   day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
 
@@ -494,9 +494,9 @@ function dateLabel(iso) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const diffDays = Math.round((today - target) / 86400000);
-  if (diffDays === 0) return 'Hoje';
-  if (diffDays === 1) return 'Ontem';
-  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Yesterday';
+  return date.toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function isMention(text, nick) {
@@ -628,7 +628,7 @@ function hideConnectBanner() {
 
 function setConnectBusy(busy) {
   dom.connectSubmit.disabled = busy;
-  dom.connectSubmit.querySelector('.btn-connect-label').textContent = busy ? 'Conectando…' : 'Conectar';
+  dom.connectSubmit.querySelector('.btn-connect-label').textContent = busy ? 'Connecting…' : 'Connect';
 }
 
 function bindConnectForm() {
@@ -673,29 +673,29 @@ async function handleConnectSubmit(event) {
   let error = '';
   let parsedWs = null;
   if (BROWSER_MODE) {
-    if (!s.wsUrl) error = 'Informe a URL WebSocket do servidor (wss://…).';
+    if (!s.wsUrl) error = 'Provide the server WebSocket URL (wss://…).';
     else {
       try {
         parsedWs = new URL(s.wsUrl);
         if (parsedWs.protocol !== 'wss:' && parsedWs.protocol !== 'ws:') {
-          error = 'A URL WebSocket deve começar com wss:// ou ws://.';
+          error = 'The WebSocket URL must start with wss:// or ws://.';
         } else if (!parsedWs.hostname) {
-          error = 'A URL WebSocket não tem servidor.';
+          error = 'The WebSocket URL has no server.';
         } else if (parsedWs.protocol === 'ws:' && window.location.protocol === 'https:') {
-          error = 'Este site usa HTTPS: use uma URL wss:// para conectar.';
+          error = 'This site uses HTTPS: use a wss:// URL to connect.';
         }
       } catch {
-        error = 'URL WebSocket inválida. Exemplo: wss://testnet.ergo.chat/webirc';
+        error = 'Invalid WebSocket URL. Example: wss://testnet.ergo.chat/webirc';
       }
     }
   } else {
-    if (!s.host) error = 'Informe o endereço do servidor.';
-    else if (/\s/.test(s.host)) error = 'O endereço do servidor não pode conter espaços.';
-    else if (!Number.isInteger(port) || port < 1 || port > 65535) error = 'Porta inválida. Use um número entre 1 e 65535.';
+    if (!s.host) error = 'Provide the server address.';
+    else if (/\s/.test(s.host)) error = 'The server address cannot contain spaces.';
+    else if (!Number.isInteger(port) || port < 1 || port > 65535) error = 'Invalid port. Use a number between 1 and 65535.';
   }
-  if (!error && !s.nick) error = 'Informe um apelido (nick).';
+  if (!error && !s.nick) error = 'Provide a nickname (nick).';
   else if (!error && (/\s/.test(s.nick) || /[,*?!@:#&]/.test(s.nick))) {
-    error = 'Apelido inválido: use letras, números, _ ou - sem espaços.';
+    error = 'Invalid nickname: use letters, numbers, _ or - without spaces.';
   }
   if (error) {
     showConnectBanner('error', error);
@@ -717,7 +717,7 @@ async function handleConnectSubmit(event) {
         realname: s.realname,
       });
     } catch (err) {
-      showConnectBanner('error', err?.message || 'Não foi possível iniciar a conexão.');
+      showConnectBanner('error', err?.message || 'Could not start the connection.');
       state.connectBusy = false;
       setConnectBusy(false);
     }
@@ -739,12 +739,12 @@ async function handleConnectSubmit(event) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) {
-      showConnectBanner('error', data.error || 'Não foi possível iniciar a conexão.');
+      showConnectBanner('error', data.error || 'Could not start the connection.');
       state.connectBusy = false;
       setConnectBusy(false);
     }
   } catch {
-    showConnectBanner('error', 'Não foi possível falar com o aplicativo local. Ele ainda está rodando?');
+    showConnectBanner('error', 'Could not reach the local app. Is it still running?');
     state.connectBusy = false;
     setConnectBusy(false);
   }
@@ -799,7 +799,7 @@ function connectEventSource() {
   eventSource.onerror = () => {
     if (state.sseOpen) {
       state.sseOpen = false;
-      showToast('error', 'Conexão com o aplicativo local perdida. Tentando reconectar…');
+      showToast('error', 'Connection to the local app lost. Reconnecting…');
     }
   };
   const bind = (name, handler) => {
@@ -807,7 +807,7 @@ function connectEventSource() {
       try {
         handler(JSON.parse(event.data));
       } catch (error) {
-        console.error(`Evento SSE inválido (${name}):`, error);
+        console.error(`Invalid SSE event (${name}):`, error);
       }
     });
   };
@@ -847,7 +847,7 @@ function hydrate(snapshot) {
   showWorkspace();
   if (!state.buffers.has('status')) {
     state.buffers.set('status', {
-      id: 'status', type: 'status', name: 'Painel do servidor', topic: '', topicSetBy: '', topicSetAt: null,
+      id: 'status', type: 'status', name: 'Server panel', topic: '', topicSetBy: '', topicSetAt: null,
       joined: false, users: [], messages: [], unread: 0,
     });
   }
@@ -917,14 +917,14 @@ function handleConnection(info) {
       setDrawer(null);
       showConnectScreen();
       if (info.intentional) {
-        const reason = info.reason && info.reason !== 'Saindo do IRCraft' && info.reason !== 'IRCraft v2.1' && info.reason !== 'IRCraft v2.0'
+        const reason = info.reason && info.reason !== 'Leaving IRCraft' && info.reason !== 'IRCraft v2.1' && info.reason !== 'IRCraft v2.0'
           ? ` (${info.reason})`
           : '';
-        showConnectBanner('info', `Você se desconectou do servidor${reason}.`);
+        showConnectBanner('info', `You disconnected from the server${reason}.`);
       } else if (prevStatus === 'connecting' || prevStatus === 'registering') {
-        showConnectBanner('error', `Não foi possível conectar: ${info.reason || 'erro desconhecido.'}`);
+        showConnectBanner('error', `Could not connect: ${info.reason || 'unknown error.'}`);
       } else {
-        showConnectBanner('error', `Conexão encerrada: ${info.reason || 'o servidor fechou a conexão.'}`);
+        showConnectBanner('error', `Connection closed: ${info.reason || 'the server closed the connection.'}`);
       }
     }
     state.connectBusy = false;
@@ -969,12 +969,12 @@ function updateConnectionUI() {
   const label = STATUS_LABELS[status] || status;
   dom.connStatusLabel.textContent = label;
   dom.sidebarStatus.textContent = label;
-  const name = c.network || c.serverName || c.host || 'Servidor';
+  const name = c.network || c.serverName || c.host || 'Server';
   dom.serverLabel.textContent = name;
   dom.serverCardName.textContent = name;
   dom.serverCardAddr.textContent = c.host ? `${c.host}:${c.port ?? ''}` : '—';
   dom.serverAvatar.textContent = avatarText(name);
-  dom.tlsBadge.textContent = c.tls ? 'TLS' : 'Texto puro';
+  dom.tlsBadge.textContent = c.tls ? 'TLS' : 'Plain text';
   dom.tlsBadge.classList.toggle('plain', !c.tls);
   dom.ownNick.textContent = c.nick || c.desiredNick || '—';
   dom.btnNick.disabled = status !== 'connected';
@@ -989,7 +989,7 @@ function handleNick(payload) {
   state.connection.desiredNick = payload.newNick;
   updateConnectionUI();
   if (state.activeBufferId === 'status') renderMembers();
-  showToast('success', `Agora você é ${payload.newNick}.`);
+  showToast('success', `You are now ${payload.newNick}.`);
   postBridgeState();
 }
 
@@ -1006,7 +1006,7 @@ function showToast(level, text) {
   toast.appendChild(el('span', 'toast-text', text));
   const close = el('button', 'toast-close');
   close.type = 'button';
-  close.setAttribute('aria-label', 'Fechar aviso');
+  close.setAttribute('aria-label', 'Close notification');
   close.appendChild(icon('x'));
   toast.appendChild(close);
   const remove = () => {
@@ -1138,17 +1138,17 @@ function respondBridgeError(id, action, code, message) {
 
 function validateChannelName(raw) {
   let channel = String(raw ?? '').trim();
-  if (!channel) return { ok: false, code: 'invalid-channel', message: 'Informe o canal em "channel". Exemplo: "#ircraft".' };
+  if (!channel) return { ok: false, code: 'invalid-channel', message: 'Provide the channel in "channel". Example: "#ircraft".' };
   if (!/^[#&+!]/.test(channel)) channel = `#${channel}`;
   if (!/^[#&+!][^\s,]{1,49}$/.test(channel)) {
-    return { ok: false, code: 'invalid-channel', message: 'Nome de canal inválido. Use #, &, + ou ! seguido de 1 a 49 caracteres sem espaço ou vírgula.' };
+    return { ok: false, code: 'invalid-channel', message: 'Invalid channel name. Use #, &, +, or ! followed by 1 to 49 characters without spaces or commas.' };
   }
   return { ok: true, channel };
 }
 
 async function bridgeOpenChannel(data) {
   if ((state.connection?.status || 'disconnected') !== 'connected') {
-    return { ok: false, code: 'not-connected', message: 'O IRCraft não está conectado a um servidor.' };
+    return { ok: false, code: 'not-connected', message: 'IRCraft is not connected to a server.' };
   }
   const parsed = validateChannelName(data.channel);
   if (!parsed.ok) return parsed;
@@ -1157,7 +1157,7 @@ async function bridgeOpenChannel(data) {
   if (data.key !== undefined && data.key !== null) {
     key = String(data.key).trim();
     if (/[\s,]/.test(key) || key.length > 64) {
-      return { ok: false, code: 'invalid-key', message: 'Chave de canal inválida (sem espaços ou vírgulas; máximo 64 caracteres).' };
+      return { ok: false, code: 'invalid-key', message: 'Invalid channel key (no spaces or commas; maximum 64 characters).' };
     }
   }
   const existing = [...state.buffers.values()].find(
@@ -1170,7 +1170,7 @@ async function bridgeOpenChannel(data) {
   }
   const sent = await sendInput(key ? `/join ${channel} ${key}` : `/join ${channel}`);
   if (!sent) {
-    return { ok: false, code: 'send-failed', message: 'Não foi possível enviar o comando de entrada no canal.' };
+    return { ok: false, code: 'send-failed', message: 'Could not send the join command.' };
   }
   postBridgeState();
   return { ok: true, state: bridgeState() };
@@ -1192,12 +1192,12 @@ function syncConnectFormFromBridge(params) {
 
 async function bridgeConnectServer(data) {
   if ((state.connection?.status || 'disconnected') !== 'disconnected') {
-    return { ok: false, code: 'already-connected', message: 'Já existe uma conexão ativa. Desconecte antes de conectar a outro servidor.' };
+    return { ok: false, code: 'already-connected', message: 'There is already an active connection. Disconnect before connecting to another server.' };
   }
   const nick = String(data.nick ?? dom.connectNick?.value ?? '').trim();
-  if (!nick) return { ok: false, code: 'invalid-nick', message: 'Informe um apelido em "nick".' };
+  if (!nick) return { ok: false, code: 'invalid-nick', message: 'Provide a nickname in "nick".' };
   if (nick.length > 30 || /\s/.test(nick) || /[,*?!@:#&]/.test(nick)) {
-    return { ok: false, code: 'invalid-nick', message: 'Apelido inválido: use letras, números, _ ou - sem espaços (máximo 30).' };
+    return { ok: false, code: 'invalid-nick', message: 'Invalid nickname: use letters, numbers, _ or - without spaces (maximum 30).' };
   }
   let channel = '';
   if (data.channel !== undefined && data.channel !== null && String(data.channel).trim() !== '') {
@@ -1209,19 +1209,19 @@ async function bridgeConnectServer(data) {
   const realname = String(data.realname ?? '').replace(/[\r\n]/g, ' ').trim().slice(0, 120);
   if (BROWSER_MODE) {
     const wsUrl = String(data.wsUrl ?? '').trim();
-    if (!wsUrl) return { ok: false, code: 'invalid-ws-url', message: 'Informe a URL WebSocket em "wsUrl". Exemplo: wss://testnet.ergo.chat/webirc' };
+    if (!wsUrl) return { ok: false, code: 'invalid-ws-url', message: 'Provide the WebSocket URL in "wsUrl". Example: wss://testnet.ergo.chat/webirc' };
     let parsed;
     try {
       parsed = new URL(wsUrl);
     } catch {
-      return { ok: false, code: 'invalid-ws-url', message: 'URL WebSocket inválida. Exemplo: wss://testnet.ergo.chat/webirc' };
+      return { ok: false, code: 'invalid-ws-url', message: 'Invalid WebSocket URL. Example: wss://testnet.ergo.chat/webirc' };
     }
     if (parsed.protocol !== 'wss:' && parsed.protocol !== 'ws:') {
-      return { ok: false, code: 'invalid-ws-url', message: 'A URL WebSocket deve começar com wss:// ou ws://.' };
+      return { ok: false, code: 'invalid-ws-url', message: 'The WebSocket URL must start with wss:// or ws://.' };
     }
-    if (!parsed.hostname) return { ok: false, code: 'invalid-ws-url', message: 'A URL WebSocket não tem servidor.' };
+    if (!parsed.hostname) return { ok: false, code: 'invalid-ws-url', message: 'The WebSocket URL has no server.' };
     if (parsed.protocol === 'ws:' && window.location.protocol === 'https:') {
-      return { ok: false, code: 'invalid-ws-url', message: 'Este site usa HTTPS: use uma URL wss:// para conectar.' };
+      return { ok: false, code: 'invalid-ws-url', message: 'This site uses HTTPS: use a wss:// URL to connect.' };
     }
     syncConnectFormFromBridge({ wsUrl, nick, channel, username, realname });
     hideConnectBanner();
@@ -1232,17 +1232,17 @@ async function bridgeConnectServer(data) {
     } catch (error) {
       state.connectBusy = false;
       setConnectBusy(false);
-      return { ok: false, code: 'connect-failed', message: error?.message || 'Não foi possível iniciar a conexão.' };
+      return { ok: false, code: 'connect-failed', message: error?.message || 'Could not start the connection.' };
     }
     return { ok: true, state: bridgeState() };
   }
   const host = String(data.host ?? '').trim();
   const port = Number(data.port ?? 6697);
   const tls = data.tls !== false;
-  if (!host) return { ok: false, code: 'invalid-host', message: 'Informe o servidor em "host".' };
-  if (/\s/.test(host)) return { ok: false, code: 'invalid-host', message: 'O endereço do servidor não pode conter espaços.' };
+  if (!host) return { ok: false, code: 'invalid-host', message: 'Provide the server in "host".' };
+  if (/\s/.test(host)) return { ok: false, code: 'invalid-host', message: 'The server address cannot contain spaces.' };
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    return { ok: false, code: 'invalid-port', message: 'Porta inválida. Use um número entre 1 e 65535.' };
+    return { ok: false, code: 'invalid-port', message: 'Invalid port. Use a number between 1 and 65535.' };
   }
   syncConnectFormFromBridge({ host, port, tls, nick, channel, username, realname });
   hideConnectBanner();
@@ -1258,13 +1258,13 @@ async function bridgeConnectServer(data) {
     if (!response.ok || !result.ok) {
       state.connectBusy = false;
       setConnectBusy(false);
-      return { ok: false, code: 'connect-failed', message: result.error || 'Não foi possível iniciar a conexão.' };
+      return { ok: false, code: 'connect-failed', message: result.error || 'Could not start the connection.' };
     }
     return { ok: true, state: bridgeState() };
   } catch {
     state.connectBusy = false;
     setConnectBusy(false);
-    return { ok: false, code: 'connect-failed', message: 'Não foi possível falar com o aplicativo local.' };
+    return { ok: false, code: 'connect-failed', message: 'Could not reach the local app.' };
   }
 }
 
@@ -1279,7 +1279,7 @@ async function handleBridgeMessage(event) {
   if (!type.startsWith('ircraft:')) return;
   const id = (typeof data.id === 'string' || typeof data.id === 'number') ? data.id : null;
   if (data.protocol !== undefined && data.protocol !== BRIDGE_PROTOCOL) {
-    respondBridgeError(id, type, 'unsupported-protocol', 'Protocolo não suportado; use protocol: 1.');
+    respondBridgeError(id, type, 'unsupported-protocol', 'Unsupported protocol; use protocol: 1.');
     return;
   }
   if (type === 'ircraft:host-hello') {
@@ -1300,14 +1300,14 @@ async function handleBridgeMessage(event) {
   }
   if (type === 'ircraft:disconnect') {
     if ((state.connection?.status || 'disconnected') === 'disconnected') {
-      respondBridgeError(id, type, 'not-connected', 'O IRCraft já está desconectado.');
+      respondBridgeError(id, type, 'not-connected', 'IRCraft is already disconnected.');
       return;
     }
     await handleDisconnect();
     respondBridgeAck(id, type);
     return;
   }
-  respondBridgeError(id, type, 'unknown-command', `Comando desconhecido: ${type}`);
+  respondBridgeError(id, type, 'unknown-command', `Unknown command: ${type}`);
 }
 
 function initBridge() {
@@ -1322,7 +1322,7 @@ function initBridge() {
 function showConnectScreen() {
   dom.workspace.hidden = true;
   dom.connectScreen.hidden = false;
-  document.title = 'IRCraft — cliente IRC';
+  document.title = 'IRCraft — IRC client';
   setDrawer(null);
 }
 
@@ -1342,7 +1342,7 @@ function activeBuffer() {
 
 function bufferDisplayName(buffer) {
   if (!buffer) return '';
-  if (buffer.type === 'status') return 'Painel do servidor';
+  if (buffer.type === 'status') return 'Server panel';
   return buffer.name;
 }
 
@@ -1470,7 +1470,7 @@ function renderBufferList() {
     item.dataset.bufferId = buffer.id;
     if (buffer.id === state.activeBufferId) item.classList.add('active');
     if (buffer.unread > 0) item.classList.add('unread');
-    item.setAttribute('aria-label', `${bufferDisplayName(buffer)}${buffer.unread ? `, ${buffer.unread} não lidas` : ''}`);
+    item.setAttribute('aria-label', `${bufferDisplayName(buffer)}${buffer.unread ? `, ${buffer.unread} unread` : ''}`);
     const iconWrap = el('span', 'buf-icon');
     iconWrap.appendChild(icon(buffer.type === 'channel' ? 'hash' : buffer.type === 'query' ? 'at' : 'server'));
     item.appendChild(iconWrap);
@@ -1484,8 +1484,8 @@ function renderBufferList() {
     if (buffer.type === 'query') {
       const close = el('button', 'buf-close');
       close.type = 'button';
-      close.title = 'Fechar conversa';
-      close.setAttribute('aria-label', `Fechar conversa com ${buffer.name}`);
+      close.title = 'Close chat';
+      close.setAttribute('aria-label', `Close chat with ${buffer.name}`);
       close.appendChild(icon('x'));
       close.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -1508,7 +1508,7 @@ function renderBufferList() {
 function updateUnreadTitle() {
   let total = 0;
   for (const buffer of state.buffers.values()) total += buffer.unread || 0;
-  document.title = total > 0 ? `(${total}) IRCraft` : 'IRCraft — cliente IRC';
+  document.title = total > 0 ? `(${total}) IRCraft` : 'IRCraft — IRC client';
 }
 
 // -----------------------------------------------------------------------------
@@ -1530,23 +1530,23 @@ function renderHeader() {
   dom.bufferIcon.replaceChildren(icon(type === 'channel' ? 'hash' : type === 'query' ? 'at' : 'server'));
   if (type === 'channel') {
     dom.bufferSubtitle.textContent = buffer.joined
-      ? `${buffer.users.length} ${buffer.users.length === 1 ? 'membro' : 'membros'}`
-      : 'entrando…';
+      ? `${buffer.users.length} ${buffer.users.length === 1 ? 'member' : 'members'}`
+      : 'joining…';
   } else if (type === 'query') {
-    dom.bufferSubtitle.textContent = buffer.online === false ? 'offline' : 'conversa privada';
+    dom.bufferSubtitle.textContent = buffer.online === false ? 'offline' : 'private chat';
   } else {
     dom.bufferSubtitle.textContent = state.connection.network || state.connection.host || '';
   }
   if (type === 'channel') {
     dom.bufferTopic.hidden = false;
     dom.bufferTopic.replaceChildren();
-    dom.bufferTopic.appendChild(el('span', 'topic-label', 'Tópico'));
-    const text = buffer.topic ? buffer.topic : 'Sem tópico definido.';
+    dom.bufferTopic.appendChild(el('span', 'topic-label', 'Topic'));
+    const text = buffer.topic ? buffer.topic : 'No topic set.';
     dom.bufferTopic.appendChild(el('span', buffer.topic ? '' : 'topic-empty', text));
     dom.bufferTopic.classList.toggle('is-empty', !buffer.topic);
     dom.bufferTopic.title = buffer.topic
-      ? `${buffer.topic}${buffer.topicSetBy ? ` — definido por ${buffer.topicSetBy}` : ''}`
-      : 'Nenhum tópico definido neste canal.';
+      ? `${buffer.topic}${buffer.topicSetBy ? ` — set by ${buffer.topicSetBy}` : ''}`
+      : 'No topic set in this channel.';
   } else {
     dom.bufferTopic.hidden = true;
     dom.bufferTopic.replaceChildren();
@@ -1555,10 +1555,10 @@ function renderHeader() {
   dom.btnPart.hidden = !(type === 'channel' && buffer.joined);
   dom.btnCloseQuery.hidden = type !== 'query';
   dom.composerInput.placeholder = type === 'channel'
-    ? `Mensagem para ${buffer.name}`
+    ? `Message ${buffer.name}`
     : type === 'query'
-      ? `Mensagem para ${buffer.name}`
-      : 'Use /comando — ex.: /join #canal, /list, /help';
+      ? `Message ${buffer.name}`
+      : 'Use /command — e.g. /join #channel, /list, /help';
   dom.btnSend.disabled = type === 'status';
   updateComposerTarget();
 }
@@ -1569,22 +1569,22 @@ function updateComposerTarget() {
     dom.composerTarget.textContent = '';
     return;
   }
-  if (buffer.type === 'status') dom.composerTarget.textContent = 'Painel do servidor · apenas comandos';
-  else if (buffer.type === 'channel') dom.composerTarget.textContent = `Canal ${buffer.name}`;
-  else dom.composerTarget.textContent = `Conversa privada com ${buffer.name}`;
+  if (buffer.type === 'status') dom.composerTarget.textContent = 'Server panel · commands only';
+  else if (buffer.type === 'channel') dom.composerTarget.textContent = `Channel ${buffer.name}`;
+  else dom.composerTarget.textContent = `Private chat with ${buffer.name}`;
 }
 
 function prefixRank(prefix) {
   return { '~': 0, '&': 1, '@': 2, '%': 3, '+': 4 }[prefix] ?? 5;
 }
 
-const PREFIX_ROLE = { '~': 'fundador', '&': 'admin', '@': 'operador', '%': 'meio-op', '+': 'voz' };
+const PREFIX_ROLE = { '~': 'founder', '&': 'admin', '@': 'operator', '%': 'half-op', '+': 'voice' };
 
 function sortUsers(users) {
   return [...users].sort((a, b) => {
     const diff = prefixRank(a.prefix) - prefixRank(b.prefix);
     if (diff !== 0) return diff;
-    return String(a.nick).localeCompare(String(b.nick), 'pt-BR', { sensitivity: 'base' });
+    return String(a.nick).localeCompare(String(b.nick), 'en', { sensitivity: 'base' });
   });
 }
 
@@ -1605,11 +1605,11 @@ function renderMembers() {
   }
   if (buffer.type === 'channel') {
     const card = el('div', 'panel-card');
-    card.appendChild(el('div', 'panel-label', 'Tópico do canal'));
-    card.appendChild(el('p', `topic-text${buffer.topic ? '' : ' empty'}`, buffer.topic || 'Nenhum tópico definido neste canal.'));
-    let meta = 'Sem tópico definido.';
+    card.appendChild(el('div', 'panel-label', 'Channel topic'));
+    card.appendChild(el('p', `topic-text${buffer.topic ? '' : ' empty'}`, buffer.topic || 'No topic set in this channel.'));
+    let meta = 'No topic set.';
     if (buffer.topic) {
-      meta = buffer.topicSetBy ? `Definido por ${buffer.topicSetBy}` : 'Tópico atual do canal';
+      meta = buffer.topicSetBy ? `Set by ${buffer.topicSetBy}` : 'Current channel topic';
       if (buffer.topicSetAt) meta += ` · ${formatDateTime(buffer.topicSetAt)}`;
     }
     card.appendChild(el('div', 'topic-meta', meta));
@@ -1617,16 +1617,16 @@ function renderMembers() {
 
     const section = el('div', 'members-section');
     const head = el('div', 'members-head');
-    head.appendChild(el('h2', '', 'Membros'));
+    head.appendChild(el('h2', '', 'Members'));
     head.appendChild(el('span', 'members-count', String(buffer.users.length)));
     section.appendChild(head);
     const search = el('label', 'member-search');
     search.appendChild(icon('search'));
     const input = document.createElement('input');
     input.type = 'search';
-    input.placeholder = 'Filtrar membros';
+    input.placeholder = 'Filter members';
     input.value = state.memberFilter;
-    input.setAttribute('aria-label', 'Filtrar membros');
+    input.setAttribute('aria-label', 'Filter members');
     input.addEventListener('input', () => {
       state.memberFilter = input.value;
       const list = dom.membersContent.querySelector('.members-list');
@@ -1646,44 +1646,44 @@ function renderMembers() {
     hero.appendChild(el('h2', '', buffer.name));
     const online = buffer.online !== false;
     const status = el('span', `query-status ${online ? 'online' : 'offline'}`);
-    status.textContent = online ? 'Disponível para conversa' : 'Offline no momento';
+    status.textContent = online ? 'Available to chat' : 'Offline right now';
     status.appendChild(icon(online ? 'message' : 'x'));
     hero.appendChild(status);
     hero.appendChild(el('p', 'query-hint', online
-      ? 'Mensagens enviadas aqui vão só para esta pessoa. Use /whois para ver mais detalhes.'
-      : 'A pessoa saiu ou não está online. Você ainda pode enviar uma mensagem; ela será entregue se o apelido existir.'));
+      ? 'Messages sent here go only to this person. Use /whois for more details.'
+      : 'This person left or is not online. You can still send a message; it will be delivered if the nickname exists.'));
     fragment.appendChild(hero);
     const card = el('div', 'panel-card');
-    card.appendChild(el('div', 'panel-label', 'Detalhes'));
+    card.appendChild(el('div', 'panel-label', 'Details'));
     const list = el('div', 'info-list');
-    list.appendChild(infoRow('Apelido', buffer.name));
-    list.appendChild(infoRow('Conversa', 'privada'));
+    list.appendChild(infoRow('Nickname', buffer.name));
+    list.appendChild(infoRow('Chat', 'private'));
     list.appendChild(infoRow('Status', online ? 'online' : 'offline'));
     card.appendChild(list);
     fragment.appendChild(card);
   } else {
     const card = el('div', 'panel-card');
-    card.appendChild(el('div', 'panel-label', 'Servidor'));
+    card.appendChild(el('div', 'panel-label', 'Server'));
     const list = el('div', 'info-list');
     const c = state.connection || {};
-    list.appendChild(infoRow('Rede', c.network || '—'));
-    list.appendChild(infoRow('Endereço', c.host ? `${c.host}:${c.port}` : '—', true));
-    list.appendChild(infoRow('Segurança', c.tls ? 'TLS' : 'Texto puro'));
-    list.appendChild(infoRow('Seu apelido', c.nick || c.desiredNick || '—'));
-    list.appendChild(infoRow('Servidor', c.serverName || c.serverVersion || '—'));
+    list.appendChild(infoRow('Network', c.network || '—'));
+    list.appendChild(infoRow('Address', c.host ? `${c.host}:${c.port}` : '—', true));
+    list.appendChild(infoRow('Security', c.tls ? 'TLS' : 'Plain text'));
+    list.appendChild(infoRow('Your nickname', c.nick || c.desiredNick || '—'));
+    list.appendChild(infoRow('Server', c.serverName || c.serverVersion || '—'));
     card.appendChild(list);
     fragment.appendChild(card);
     const card2 = el('div', 'panel-card');
-    card2.appendChild(el('div', 'panel-label', 'Atalhos'));
+    card2.appendChild(el('div', 'panel-label', 'Shortcuts'));
     const cheat = el('div', 'cheatsheet');
     for (const [cmd, desc] of [
-      ['/join #canal', 'entrar em um canal'],
-      ['/list', 'listar canais do servidor'],
-      ['/msg nick texto', 'conversa privada'],
-      ['/nick novo', 'trocar de apelido'],
-      ['/topic [texto]', 'ver ou definir tópico'],
-      ['/whois nick', 'detalhes de alguém'],
-      ['/help', 'todos os comandos'],
+      ['/join #channel', 'join a channel'],
+      ['/list', 'list server channels'],
+      ['/msg nick text', 'private chat'],
+      ['/nick newnick', 'change nickname'],
+      ['/topic [text]', 'view or set topic'],
+      ['/whois nick', 'someone\'s details'],
+      ['/help', 'all commands'],
     ]) {
       const row = el('div', 'cheat-row');
       row.appendChild(el('code', '', cmd));
@@ -1702,8 +1702,8 @@ function fillMemberList(list, buffer) {
   const users = sortUsers(buffer.users).filter((u) => !filter || String(u.nick).toLowerCase().includes(filter));
   if (users.length === 0) {
     list.replaceChildren(el('div', 'members-empty', buffer.users.length === 0
-      ? 'Nenhum membro listado ainda.'
-      : 'Nenhum membro corresponde ao filtro.'));
+      ? 'No members listed yet.'
+      : 'No members match the filter.'));
     return;
   }
   const fragment = document.createDocumentFragment();
@@ -1712,13 +1712,13 @@ function fillMemberList(list, buffer) {
     item.type = 'button';
     const isSelf = String(user.nick).toLowerCase() === ownNick;
     if (isSelf) item.classList.add('self');
-    item.title = isSelf ? 'Você' : `Inserir ${user.nick} na mensagem`;
+    item.title = isSelf ? 'You' : `Mention ${user.nick} in the message`;
     const avatar = el('span', 'member-avatar', initials(user.nick));
     avatar.style.setProperty('--nick-color', nickColor(user.nick));
     item.appendChild(avatar);
     item.appendChild(el('span', 'member-nick', user.nick));
     if (user.prefix) item.appendChild(el('span', 'member-prefix', user.prefix));
-    if (isSelf) item.appendChild(el('span', 'member-role', 'você'));
+    if (isSelf) item.appendChild(el('span', 'member-role', 'you'));
     else if (user.prefix && PREFIX_ROLE[user.prefix]) item.appendChild(el('span', 'member-role', PREFIX_ROLE[user.prefix]));
     item.addEventListener('click', () => {
       if (isSelf) return;
@@ -1758,8 +1758,8 @@ function updateJumpButton() {
   }
   dom.btnJumpBottom.hidden = false;
   dom.jumpLabel.textContent = state.pendingNew > 0
-    ? `${state.pendingNew} ${state.pendingNew === 1 ? 'nova mensagem' : 'novas mensagens'}`
-    : 'Ir para o fim';
+    ? `${state.pendingNew} ${state.pendingNew === 1 ? 'new message' : 'new messages'}`
+    : 'Jump to bottom';
 }
 
 function scrollToBottom() {
@@ -1774,16 +1774,16 @@ function renderEmptyState(buffer) {
   iconWrap.appendChild(icon(buffer.type === 'channel' ? 'hash' : buffer.type === 'query' ? 'at' : 'server'));
   wrap.appendChild(iconWrap);
   if (buffer.type === 'channel') {
-    wrap.appendChild(el('h3', '', `Nada por aqui em ${buffer.name}`));
+    wrap.appendChild(el('h3', '', `No messages in ${buffer.name} yet`));
     wrap.appendChild(el('p', '', buffer.topic
-      ? 'Ainda não há mensagens neste canal. Diga oi ou acompanhe a conversa.'
-      : 'Ainda não há mensagens nem tópico definido. Envie uma mensagem para começar.'));
+      ? 'No messages in this channel yet. Say hi or follow the conversation.'
+      : 'No messages or topic set yet. Send a message to get started.'));
   } else if (buffer.type === 'query') {
-    wrap.appendChild(el('h3', '', `Conversa particular com ${buffer.name}`));
-    wrap.appendChild(el('p', '', 'As mensagens trocadas aqui ficam só entre vocês dois. Diga oi para começar.'));
+    wrap.appendChild(el('h3', '', `Private chat with ${buffer.name}`));
+    wrap.appendChild(el('p', '', 'Messages here are only between the two of you. Say hi to get started.'));
   } else {
-    wrap.appendChild(el('h3', '', 'Painel do servidor'));
-    wrap.appendChild(el('p', '', 'Mensagens do servidor, erros e avisos do IRCraft aparecem aqui. Use /join #canal para entrar em um canal ou /list para ver os canais disponíveis.'));
+    wrap.appendChild(el('h3', '', 'Server panel'));
+    wrap.appendChild(el('p', '', 'Server messages, errors, and IRCraft notices appear here. Use /join #channel to join a channel or /list to see available channels.'));
   }
   dom.messages.appendChild(wrap);
 }
@@ -1833,7 +1833,7 @@ function appendMessageNode(root, buffer, message) {
 
 function appendChatNode(root, buffer, message, ts) {
   const kind = message.kind;
-  const nick = message.nick || (message.self ? (state.connection.nick || 'você') : '?');
+  const nick = message.nick || (message.self ? (state.connection.nick || 'you') : '?');
   const nickKey = String(nick).toLowerCase();
   const tsMs = new Date(ts).getTime();
   const canContinue = kind === 'chat'
@@ -1857,7 +1857,7 @@ function appendChatNode(root, buffer, message, ts) {
   const body = el('div', 'msg-body');
   const head = el('div', 'msg-head');
   head.appendChild(el('span', 'msg-nick', nick));
-  if (self) head.appendChild(el('span', 'msg-self-tag', 'você'));
+  if (self) head.appendChild(el('span', 'msg-self-tag', 'you'));
   const time = el('span', 'msg-time', formatTime(ts));
   time.title = formatDateTime(ts);
   head.appendChild(time);
@@ -1915,7 +1915,7 @@ function handleMessage(payload) {
   let buffer = state.buffers.get(payload.bufferId);
   if (!buffer) {
     if (payload.bufferId === 'status') {
-      upsertBuffer({ id: 'status', type: 'status', name: 'Painel do servidor', users: [] });
+      upsertBuffer({ id: 'status', type: 'status', name: 'Server panel', users: [] });
       buffer = state.buffers.get('status');
     } else {
       refreshSnapshot();
@@ -1970,7 +1970,7 @@ async function sendInput(text) {
       const result = await browserClient.executeInput(state.activeBufferId || 'status', value);
       return result !== false;
     } catch (error) {
-      showToast('error', error?.message || 'Não foi possível enviar. Verifique a conexão.');
+      showToast('error', error?.message || 'Could not send. Check the connection.');
       return false;
     }
   }
@@ -1982,12 +1982,12 @@ async function sendInput(text) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) {
-      showToast('error', data.error || 'Não foi possível enviar. Verifique a conexão.');
+      showToast('error', data.error || 'Could not send. Check the connection.');
       return false;
     }
     return true;
   } catch {
-    showToast('error', 'Não foi possível falar com o aplicativo local.');
+    showToast('error', 'Could not reach the local app.');
     return false;
   }
 }
@@ -2052,11 +2052,11 @@ function renderPalette() {
   dom.composerInput.setAttribute('aria-expanded', 'true');
   const fragment = document.createDocumentFragment();
   const head = el('div', 'palette-head');
-  head.appendChild(el('span', '', 'Comandos'));
-  head.appendChild(el('span', 'palette-hint', '↑↓ escolher · Enter usar · Esc fechar'));
+  head.appendChild(el('span', '', 'Commands'));
+  head.appendChild(el('span', 'palette-hint', '↑↓ select · Enter use · Esc close'));
   fragment.appendChild(head);
   if (items.length === 0) {
-    fragment.appendChild(el('div', 'palette-empty', 'Nenhum comando combina com o que foi digitado.'));
+    fragment.appendChild(el('div', 'palette-empty', 'No commands match what you typed.'));
   }
   items.forEach((cmd, i) => {
     const item = el('div', `palette-item${i === index ? ' active' : ''}`);
@@ -2189,8 +2189,8 @@ function handleChannelList(payload) {
 
 function openChannelsModal() {
   state.channelFilter = '';
-  const network = state.connection.network || state.connection.host || 'servidor';
-  openModal('Canais do servidor', `Lista pública de ${network}. Escolha um canal para entrar.`, buildChannelsModalBody, { name: 'channels' });
+  const network = state.connection.network || state.connection.host || 'server';
+  openModal('Server channels', `Public channel list for ${network}. Choose a channel to join.`, buildChannelsModalBody, { name: 'channels' });
   if (!state.channelList.listing) {
     state.channelList = emptyChannelList();
     updateChannelsModalView();
@@ -2208,7 +2208,7 @@ function buildChannelsModalBody() {
   const input = document.createElement('input');
   input.type = 'search';
   input.id = 'channels-search';
-  input.placeholder = 'Buscar por nome ou tópico';
+  input.placeholder = 'Search by name or topic';
   input.value = state.channelFilter;
   input.autocomplete = 'off';
   input.addEventListener('input', () => {
@@ -2221,7 +2221,7 @@ function buildChannelsModalBody() {
   refresh.type = 'button';
   refresh.id = 'channels-refresh';
   refresh.appendChild(icon('refresh'));
-  refresh.appendChild(el('span', '', 'Atualizar'));
+  refresh.appendChild(el('span', '', 'Refresh'));
   refresh.addEventListener('click', () => {
     if (state.channelList.listing) return;
     state.channelList = emptyChannelList();
@@ -2263,15 +2263,15 @@ function updateChannelsModalView() {
   status.replaceChildren();
   if (listState.listing) {
     status.appendChild(el('span', 'spinner'));
-    status.appendChild(el('span', '', `Recebendo canais… ${listState.count || listState.items.length} encontrados`));
+    status.appendChild(el('span', '', `Receiving channels… ${listState.count || listState.items.length} found`));
   } else if (listState.error) {
     status.appendChild(icon('alert'));
     status.appendChild(el('span', '', listState.error));
   } else if (listState.complete) {
     status.appendChild(icon('check'));
-    status.appendChild(el('span', '', `${listState.count} ${listState.count === 1 ? 'canal listado' : 'canais listados'}${listState.truncated ? ' (lista limitada pelo servidor)' : ''}`));
+    status.appendChild(el('span', '', `${listState.count} ${listState.count === 1 ? 'channel listed' : 'channels listed'}${listState.truncated ? ' (list limited by the server)' : ''}`));
   } else {
-    status.appendChild(el('span', '', 'Pronto para listar os canais do servidor.'));
+    status.appendChild(el('span', '', 'Ready to list the server\'s channels.'));
   }
 
   const filter = state.channelFilter.trim().toLowerCase();
@@ -2283,16 +2283,16 @@ function updateChannelsModalView() {
         || String(item.topic || '').toLowerCase().includes(filter);
     })
     .sort((a, b) => (Number(b.users) || 0) - (Number(a.users) || 0)
-      || String(a.name).localeCompare(String(b.name), 'pt-BR', { sensitivity: 'base' }));
+      || String(a.name).localeCompare(String(b.name), 'en', { sensitivity: 'base' }));
   const visible = filtered.slice(0, MAX_CHANNEL_ROWS);
 
   if (visible.length === 0) {
     const empty = el('div', 'channels-empty');
     empty.appendChild(icon(listState.listing ? 'compass' : 'search'));
-    let message = 'Nenhum canal para mostrar ainda.';
-    if (listState.listing) message = 'Aguardando a lista de canais do servidor…';
-    else if (filter) message = 'Nenhum canal corresponde à busca.';
-    else if (listState.complete) message = 'O servidor não retornou canais.';
+    let message = 'No channels to show yet.';
+    if (listState.listing) message = 'Waiting for the server\'s channel list…';
+    else if (filter) message = 'No channels match the search.';
+    else if (listState.complete) message = 'The server returned no channels.';
     empty.appendChild(el('span', '', message));
     list.replaceChildren(empty);
   } else {
@@ -2302,18 +2302,18 @@ function updateChannelsModalView() {
       row.appendChild(el('span', 'channel-hash', '#'));
       const info = el('div', 'channel-info');
       info.appendChild(el('span', 'channel-name', item.name));
-      info.appendChild(el('span', `channel-topic${item.topic ? '' : ' empty'}`, item.topic || 'Sem tópico'));
+      info.appendChild(el('span', `channel-topic${item.topic ? '' : ' empty'}`, item.topic || 'No topic'));
       row.appendChild(info);
       const users = el('span', 'channel-users');
       users.appendChild(icon('users'));
       users.appendChild(el('span', '', String(Number(item.users) || 0)));
-      users.title = `${Number(item.users) || 0} usuários no canal`;
+      users.title = `${Number(item.users) || 0} users in the channel`;
       row.appendChild(users);
       const bufferId = ircLower(item.name);
       const joined = joinedIds.has(bufferId);
       const join = el('button', `btn btn-primary channel-join${joined ? ' joined' : ''}`);
       join.type = 'button';
-      join.textContent = joined ? 'Aberto' : 'Entrar';
+      join.textContent = joined ? 'Joined' : 'Join';
       join.addEventListener('click', () => {
         closeModal();
         if (joined && state.buffers.has(bufferId)) {
@@ -2328,9 +2328,9 @@ function updateChannelsModalView() {
     list.replaceChildren(fragment);
   }
 
-  let footnote = 'A lista vem do servidor. Mostrando até 250 canais; refine pela busca.';
-  if (listState.truncated) footnote = 'A lista foi limitada para proteger a interface. Refine pela busca ou use /list com uma máscara.';
-  else if (filtered.length > MAX_CHANNEL_ROWS) footnote = `Mostrando 250 de ${filtered.length} canais encontrados. Refine pela busca.`;
+  let footnote = 'The list comes from the server. Showing up to 250 channels; refine with the search.';
+  if (listState.truncated) footnote = 'The list was limited to protect the interface. Refine with the search or use /list with a mask.';
+  else if (filtered.length > MAX_CHANNEL_ROWS) footnote = `Showing 250 of ${filtered.length} channels found. Refine with the search.`;
   foot.textContent = footnote;
 }
 
@@ -2373,11 +2373,11 @@ function closeModal() {
 }
 
 function openNickModal() {
-  openModal('Trocar de apelido', 'O servidor confirma o novo apelido; se estiver em uso, o IRCraft tenta uma variação.', () => {
+  openModal('Change nickname', 'The server confirms the new nickname; if it is in use, IRCraft tries a variation.', () => {
     const form = el('form', 'nick-form');
     form.id = 'nick-form';
     const field = el('label', 'form-field');
-    field.appendChild(el('span', '', 'Novo apelido'));
+    field.appendChild(el('span', '', 'New nickname'));
     const input = document.createElement('input');
     input.type = 'text';
     input.id = 'nick-input';
@@ -2386,32 +2386,32 @@ function openNickModal() {
     input.autocapitalize = 'off';
     input.autocomplete = 'off';
     input.value = state.connection.nick || state.connection.desiredNick || '';
-    input.placeholder = 'seu_novo_nick';
+    input.placeholder = 'your_new_nick';
     field.appendChild(input);
     form.appendChild(field);
-    const hint = el('p', 'form-hint', 'Use letras, números, _ ou -. O apelido fica reservado enquanto você estiver conectado.');
+    const hint = el('p', 'form-hint', 'Use letters, numbers, _ or -. The nickname is reserved while you are connected.');
     form.appendChild(hint);
     const actions = el('div', 'modal-actions');
     const cancel = el('button', 'btn btn-ghost');
     cancel.type = 'button';
     cancel.dataset.modalClose = '';
-    cancel.textContent = 'Cancelar';
+    cancel.textContent = 'Cancel';
     actions.appendChild(cancel);
     const submit = el('button', 'btn btn-primary');
     submit.type = 'submit';
-    submit.textContent = 'Trocar apelido';
+    submit.textContent = 'Change nickname';
     actions.appendChild(submit);
     form.appendChild(actions);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const nick = input.value.trim();
       if (!nick) {
-        showToast('error', 'Informe um novo apelido.');
+        showToast('error', 'Enter a new nickname.');
         input.focus();
         return;
       }
       if (/\s/.test(nick) || /[,*?!@:#&]/.test(nick)) {
-        showToast('error', 'Apelido inválido: use letras, números, _ ou - sem espaços.');
+        showToast('error', 'Invalid nickname: use letters, numbers, _ or - without spaces.');
         input.focus();
         return;
       }
@@ -2463,9 +2463,9 @@ async function handleDisconnect() {
   dom.btnDisconnect.disabled = true;
   if (BROWSER_MODE) {
     try {
-      browserClient.disconnect('Saindo do IRCraft');
+      browserClient.disconnect('Leaving IRCraft');
     } catch (error) {
-      showToast('error', error?.message || 'Não foi possível desconectar agora.');
+      showToast('error', error?.message || 'Could not disconnect right now.');
       dom.btnDisconnect.disabled = false;
     }
     return;
@@ -2474,15 +2474,15 @@ async function handleDisconnect() {
     const response = await fetch('/api/disconnect', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reason: 'Saindo do IRCraft' }),
+      body: JSON.stringify({ reason: 'Leaving IRCraft' }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.ok) {
-      showToast('error', data.error || 'Não foi possível desconectar agora.');
+      showToast('error', data.error || 'Could not disconnect right now.');
       dom.btnDisconnect.disabled = false;
     }
   } catch {
-    showToast('error', 'Não foi possível falar com o aplicativo local.');
+    showToast('error', 'Could not reach the local app.');
     dom.btnDisconnect.disabled = false;
   }
 }
@@ -2692,8 +2692,8 @@ async function init() {
     try {
       await initBrowserTransport();
     } catch (error) {
-      console.error('Falha ao carregar o núcleo IRC no navegador:', error);
-      showConnectBanner('error', 'Não foi possível carregar o núcleo IRC deste site.');
+      console.error('Failed to load the IRC core in the browser:', error);
+      showConnectBanner('error', 'Could not load the IRC core from this site.');
     }
     initBridge();
     return;

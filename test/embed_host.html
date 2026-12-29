@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DevTopia · teste de janela embutida do IRCraft</title>
+  <title>DevTopia · IRCraft embedded window test</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -169,47 +169,47 @@
         <div class="brand-mark">DT</div>
         <div class="brand-copy">
           <strong>DevTopia</strong>
-          <span>Página hospedeira de teste · IRCraft v2.1</span>
+          <span>Test host page · IRCraft v2.1</span>
         </div>
       </div>
-      <div id="handshake-pill" class="status-pill"><span class="dot"></span><span id="handshake-text">aguardando pronto</span></div>
+      <div id="handshake-pill" class="status-pill"><span class="dot"></span><span id="handshake-text">waiting for ready</span></div>
       <div class="form">
-        <div class="section-label"><span>Ponte postMessage</span><span>protocol 1</span></div>
-        <label class="field"><span>WebSocket do servidor</span><input id="host-ws" value="wss://testnet.ergo.chat/webirc" spellcheck="false"></label>
-        <label class="field"><span>Apelido (nick)</span><input id="host-nick" value="ircraft_host" spellcheck="false"></label>
-        <label class="field"><span>Canal</span><input id="host-channel" value="#ircraft-embed" spellcheck="false"></label>
+        <div class="section-label"><span>postMessage bridge</span><span>protocol 1</span></div>
+        <label class="field"><span>Server WebSocket</span><input id="host-ws" value="wss://testnet.ergo.chat/webirc" spellcheck="false"></label>
+        <label class="field"><span>Nickname (nick)</span><input id="host-nick" value="ircraft_host" spellcheck="false"></label>
+        <label class="field"><span>Channel</span><input id="host-channel" value="#ircraft-embed" spellcheck="false"></label>
         <div class="btn-row">
-          <button id="btn-hello" class="btn" type="button">Anunciar hello</button>
-          <button id="btn-connect" class="btn primary" type="button">Entrar no servidor</button>
-          <button id="btn-open" class="btn" type="button">Abrir canal</button>
-          <button id="btn-disconnect" class="btn" type="button">Desconectar</button>
+          <button id="btn-hello" class="btn" type="button">Send hello</button>
+          <button id="btn-connect" class="btn primary" type="button">Connect to server</button>
+          <button id="btn-open" class="btn" type="button">Open channel</button>
+          <button id="btn-disconnect" class="btn" type="button">Disconnect</button>
         </div>
       </div>
       <div class="meta-card">
         <div class="meta-row"><span>iframe</span><strong id="meta-site">—</strong></div>
-        <div class="meta-row"><span>pronto</span><strong id="meta-ready" class="warn">não</strong></div>
-        <div class="meta-row"><span>versão / tema</span><strong id="meta-version">—</strong></div>
-        <div class="meta-row"><span>estado IRC</span><strong id="meta-irc">—</strong></div>
-        <div class="meta-row"><span>canal ativo</span><strong id="meta-buffer">—</strong></div>
+        <div class="meta-row"><span>ready</span><strong id="meta-ready" class="warn">no</strong></div>
+        <div class="meta-row"><span>version / theme</span><strong id="meta-version">—</strong></div>
+        <div class="meta-row"><span>IRC state</span><strong id="meta-irc">—</strong></div>
+        <div class="meta-row"><span>active channel</span><strong id="meta-buffer">—</strong></div>
       </div>
-      <p class="hint">Esta página é só um hospedeiro de teste: o iframe usa <code>embed=1&amp;parentOrigin=&lt;origem desta página&gt;</code> e o tema/fundo vêm dos parâmetros da URL.</p>
+      <p class="hint">This page is only a test host: the iframe uses <code>embed=1&amp;parentOrigin=&lt;this page origin&gt;</code>, and the theme/background come from URL parameters.</p>
     </aside>
     <section class="right">
       <div class="window">
         <div class="window-bar">
           <span class="traffic"><i></i><i></i><i></i></span>
           <strong>IRCraft</strong>
-          <span>subjanela do DevTopia</span>
+          <span>DevTopia subwindow</span>
           <span class="tag">iframe</span>
         </div>
         <div class="frame-wrap">
-          <iframe id="ircraft-frame" title="IRCraft embutido no DevTopia" allow="autoplay; fullscreen"></iframe>
+          <iframe id="ircraft-frame" title="IRCraft embedded in DevTopia" allow="autoplay; fullscreen"></iframe>
         </div>
       </div>
       <div class="panel log-panel">
         <div class="log-head">
-          <h2>Eventos recebidos via postMessage</h2>
-          <span id="log-count" class="log-count">0 eventos</span>
+          <h2>Events received via postMessage</h2>
+          <span id="log-count" class="log-count">0 events</span>
         </div>
         <ul id="event-log" aria-live="polite"></ul>
       </div>
@@ -265,7 +265,7 @@
         const li = document.createElement('li');
         li.className = kind;
         const time = document.createElement('time');
-        time.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        time.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         const b = document.createElement('span');
         b.className = 'badge';
         b.textContent = badge;
@@ -277,25 +277,25 @@
         logEl.appendChild(li);
         while (logEl.children.length > 80) logEl.firstElementChild.remove();
         logEl.scrollTop = logEl.scrollHeight;
-        document.getElementById('log-count').textContent = `${state.events.length} evento${state.events.length === 1 ? '' : 's'}`;
+        document.getElementById('log-count').textContent = `${state.events.length} event${state.events.length === 1 ? '' : 's'}`;
       }
       function summarize(data) {
         if (data.type === 'ircraft:message') {
           const m = data.message || {};
-          return `mensagem nova em ${data.buffer?.name || data.bufferId}: ${m.nick || '?'}: ${m.text || ''}`;
+          return `new message in ${data.buffer?.name || data.bufferId}: ${m.nick || '?'}: ${m.text || ''}`;
         }
         if (data.type === 'ircraft:state') {
           const s = data.state || {};
-          return `estado: ${s.status || '?'}${s.nick ? ` · ${s.nick}` : ''}${s.activeBuffer ? ` · ${s.activeBuffer.name}` : ''}`;
+          return `state: ${s.status || '?'}${s.nick ? ` · ${s.nick}` : ''}${s.activeBuffer ? ` · ${s.activeBuffer.name}` : ''}`;
         }
         if (data.type === 'ircraft:ack') return `ack ${data.action || ''}${data.id !== null && data.id !== undefined ? ` (id ${data.id})` : ''}`;
-        if (data.type === 'ircraft:error') return `erro ${data.error?.code || ''}: ${data.error?.message || ''}`;
-        if (data.type === 'ircraft:ready') return `pronto · v${data.version} · tema ${data.theme} · ${(data.capabilities || []).join(', ')}`;
-        return data.type || 'evento';
+        if (data.type === 'ircraft:error') return `error ${data.error?.code || ''}: ${data.error?.message || ''}`;
+        if (data.type === 'ircraft:ready') return `ready · v${data.version} · theme ${data.theme} · ${(data.capabilities || []).join(', ')}`;
+        return data.type || 'event';
       }
       function updateMeta() {
         const s = state.readyPayload?.state || {};
-        document.getElementById('meta-ready').textContent = state.ready ? 'sim' : 'não';
+        document.getElementById('meta-ready').textContent = state.ready ? 'yes' : 'no';
         document.getElementById('meta-ready').className = state.ready ? 'ok' : 'warn';
         document.getElementById('meta-version').textContent = state.readyPayload
           ? `v${state.readyPayload.version} · ${state.readyPayload.theme}`
@@ -312,7 +312,7 @@
         if (data.type === 'ircraft:ready') {
           state.ready = true;
           state.readyPayload = data;
-          setPill('ready', 'pronto recebido');
+          setPill('ready', 'ready received');
           addLog('ready', 'ready', summarize(data));
         } else if (data.type === 'ircraft:message') {
           addLog('message', 'message', summarize(data));

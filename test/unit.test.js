@@ -120,7 +120,7 @@ test('CommandRouter: comando desconhecido gera aviso de erro e // envia texto li
   };
   const result = await client.executeInput('status', '/inexistente');
   assert.equal(result[0], false);
-  assert.match(notices[0], /Comando desconhecido/);
+  assert.match(notices[0], /Unknown command/);
   assert.equal(toasts[0].level, 'error');
 });
 
